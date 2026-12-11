@@ -5,667 +5,680 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IM+Fell+DW+Pica:ital@0;1&family=IM+Fell+English+SC&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet">
 <style>
-/* Layout concept: one long scroll. A sticky engraved plate fills each scene like a camera; the text beats pass over it,
-   and the dyed-paper ground changes hue from scene to scene. Ink on dyed paper by day, chalk on slate by night. */
+/* Concept: a printed book you scroll. Each chapter pins one engraving to half the spread and runs the text beside it
+   on dyed paper whose hue shifts from chapter to chapter; full-width pages of large type break the chapters apart. */
 @property --hue { syntax: '<number>'; inherits: true; initial-value: 34; }
 :root {
-  --hue: 34;
-  --ground: hsl(var(--hue) 26% 82%);
-  --ground-a: hsl(var(--hue) 26% 82% / .90);
-  --ink: hsl(var(--hue) 42% 8%);
-  --dim: hsl(var(--hue) 22% 26%);
-  --rule: hsl(var(--hue) 30% 40% / .45);
+  --hue: 34; --rail: 46px;
+  --ground: hsl(var(--hue) 27% 84%);
+  --paper: hsl(var(--hue) 34% 91%);
+  --ink: hsl(var(--hue) 42% 9%);
+  --dim: hsl(var(--hue) 20% 28%);
+  --rule: hsl(var(--hue) 28% 38% / .45);
   --accent: hsl(6 58% 34%);
-  --plate-filter: grayscale(1) contrast(1.55) brightness(1.1);
-  --plate-blend: multiply;
-  --plate-op: .92;
-  --f-display: 'IM Fell DW Pica', 'Iowan Old Style', Georgia, serif;
+  --plate-filter: grayscale(1) contrast(1.5) brightness(1.08);
+  --photo-filter: grayscale(1) contrast(1.1);
+  --plate-blend: multiply; --plate-op: .94;
+  --f-display: 'IM Fell DW Pica', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
   --f-caps: 'IM Fell English SC', 'IM Fell DW Pica', Georgia, serif;
-  --f-body: 'Literata', Georgia, 'Times New Roman', serif;
+  --f-body: 'Literata', 'Iowan Old Style', Georgia, 'Times New Roman', serif;
   transition: --hue 1.4s ease;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --ground: hsl(var(--hue) 24% 9%);
-    --ground-a: hsl(var(--hue) 24% 9% / .88);
-    --ink: hsl(var(--hue) 22% 92%);
-    --dim: hsl(var(--hue) 14% 68%);
-    --rule: hsl(var(--hue) 20% 70% / .35);
-    --accent: hsl(8 66% 68%);
-    --plate-filter: grayscale(1) contrast(1.4) invert(1) brightness(.8);
-    --plate-blend: screen;
-    --plate-op: .8;
-    color-scheme: dark;
+    --ground: hsl(var(--hue) 22% 9%); --paper: hsl(var(--hue) 20% 13%);
+    --ink: hsl(var(--hue) 24% 91%); --dim: hsl(var(--hue) 14% 68%);
+    --rule: hsl(var(--hue) 20% 70% / .34); --accent: hsl(9 68% 68%);
+    --plate-filter: grayscale(1) contrast(1.35) invert(1) brightness(.82);
+    --photo-filter: grayscale(1) contrast(1.05) brightness(.85);
+    --plate-blend: screen; --plate-op: .82; color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --ground: hsl(var(--hue) 24% 9%);
-  --ground-a: hsl(var(--hue) 24% 9% / .88);
-  --ink: hsl(var(--hue) 22% 92%);
-  --dim: hsl(var(--hue) 14% 68%);
-  --rule: hsl(var(--hue) 20% 70% / .35);
-  --accent: hsl(8 66% 68%);
-  --plate-filter: grayscale(1) contrast(1.4) invert(1) brightness(.8);
-  --plate-blend: screen;
-  --plate-op: .8;
-  color-scheme: dark;
+  --ground: hsl(var(--hue) 22% 9%); --paper: hsl(var(--hue) 20% 13%);
+  --ink: hsl(var(--hue) 24% 91%); --dim: hsl(var(--hue) 14% 68%);
+  --rule: hsl(var(--hue) 20% 70% / .34); --accent: hsl(9 68% 68%);
+  --plate-filter: grayscale(1) contrast(1.35) invert(1) brightness(.82);
+  --photo-filter: grayscale(1) contrast(1.05) brightness(.85);
+  --plate-blend: screen; --plate-op: .82; color-scheme: dark;
 }
-* { box-sizing: border-box; }
+*, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
-body {
-  background: var(--ground); color: var(--ink);
-  font-family: var(--f-body); font-size: clamp(1.02rem, .96rem + .3vw, 1.2rem); line-height: 1.62;
-  margin: 0; padding: 0; overflow-x: hidden;
-}
-.gut { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
-h1, h2, h3, p { margin: 0; }
-h1, h2, h3, .statement p { font-family: var(--f-display); font-weight: 400; text-wrap: balance; }
+body { margin: 0; background: var(--ground); color: var(--ink); font-family: var(--f-body); font-size: clamp(1.04rem, .96rem + .32vw, 1.2rem); line-height: 1.62; -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p, ol, ul, figure { margin: 0; }
+ol, ul { padding: 0; list-style: none; }
+h1, h2, h3 { font-family: var(--f-display); font-weight: 400; text-wrap: balance; }
+p { text-wrap: pretty; }
 a { color: var(--accent); }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-
-/* Rail: fixed chronology bar */
-.rail { position: fixed; z-index: 30; left: 0; right: 0; top: env(safe-area-inset-top, 0px);
-  padding: 10px max(16px, env(safe-area-inset-left, 0px)) 8px max(16px, env(safe-area-inset-right, 0px));
-  display: flex; align-items: baseline; gap: 14px; pointer-events: none;
-  padding-bottom: 18px; background: linear-gradient(var(--ground) 55%, transparent); }
-.rail .yr { font-family: var(--f-display); font-style: italic; font-size: 1.5rem; line-height: 1; color: var(--accent); min-width: 6.5ch; font-variant-numeric: lining-nums tabular-nums; }
-.rail .pl { font-family: var(--f-caps); letter-spacing: .12em; font-size: .78rem; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-.rail .bar { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--rule); }
-.rail .bar i { display: block; height: 100%; width: 0; background: var(--accent); }
-
-/* Scenes */
-.scene { position: relative; }
-.stage { position: sticky; top: 0; height: 100vh; height: 100svh; margin-bottom: -100vh; margin-bottom: -100svh; overflow: hidden; z-index: 0;
-  isolation: isolate; background: var(--ground); pointer-events: none;
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 16%, #000 84%, transparent 100%);
-          mask-image: linear-gradient(to bottom, transparent 0, #000 16%, #000 84%, transparent 100%); }
-.plate { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0;
-  mix-blend-mode: var(--plate-blend); filter: var(--plate-filter);
-  transform: scale(1.1); transform-origin: 50% 50%;
-  transition: opacity 1.6s ease, transform 2.8s cubic-bezier(.2,.6,.2,1); will-change: transform, opacity; }
-.plate.on { opacity: var(--plate-op); }
-.cap { position: absolute; left: max(16px, env(safe-area-inset-left, 0px)); right: 16px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); z-index: 3;
-  font-family: var(--f-caps); letter-spacing: .08em; font-size: .74rem; color: var(--ink); opacity: .72; text-shadow: 0 0 6px var(--ground), 0 0 12px var(--ground); transition: opacity .6s; }
-.beats { position: relative; z-index: 2; padding-top: 18vh; padding-bottom: 22vh; display: flex; flex-direction: column; gap: 46vh; }
-.beat { position: relative; display: flex; }
-.beat .t { position: relative; max-width: 34rem; display: flex; flex-direction: column; gap: 1.1em; padding: 1.2rem 0; min-width: 0; }
-.beat .t::before { content: ''; position: absolute; inset: -3rem -3.4rem; z-index: -1; border-radius: 50%;
-  background: radial-gradient(closest-side, var(--ground-a) 70%, transparent 100%); filter: blur(4px); }
-.beat .t p { text-shadow: 0 0 10px var(--ground), 0 0 3px var(--ground); }
-.beat:not(.statement) .t::before { inset: -.9rem -1.3rem; border-radius: 1.6rem; background: var(--ground-a); box-shadow: 0 0 1.8rem 1.3rem var(--ground-a); filter: none; }
+.gut { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.lab { font-family: var(--f-caps); letter-spacing: .13em; font-size: .86rem; color: var(--accent); }
+.src { font-size: .84rem; color: var(--dim); font-style: italic; }
 main { overflow-x: clip; }
-.facts, .cmdwrap, .fort, .gamewrap, .credits { position: relative; z-index: 1; background: var(--ground); }
-.beat.left { justify-content: flex-start; }
-.beat.right { justify-content: flex-end; }
-.beat.center { justify-content: center; text-align: center; }
-.beat .t p { text-wrap: pretty; }
-.beat strong { font-weight: 600; }
-.beat .lab { font-family: var(--f-caps); letter-spacing: .14em; font-size: .8rem; color: var(--accent); }
-.beat .big { font-family: var(--f-display); font-size: clamp(2.1rem, 1.3rem + 3vw, 3.6rem); line-height: 1.04; }
-.beat .bigi { font-family: var(--f-display); font-style: italic; font-size: clamp(1.7rem, 1.1rem + 2.2vw, 2.7rem); line-height: 1.12; }
-.beat .src { font-size: .9rem; color: var(--ink); opacity: .85; font-family: var(--f-body); line-height: 1.5; }
 
-/* Statement beats: the large typographic moments */
-.beat.statement { justify-content: center; text-align: center; }
-.beat.statement .t { max-width: 56rem; align-items: center; }
-.beat.statement p.hh { font-size: clamp(2.6rem, 1.1rem + 7vw, 7rem); line-height: .96; letter-spacing: -.01em; }
-.beat.statement p.hh em { color: var(--accent); }
-.beat.statement.quote p.hh { font-style: italic; font-size: clamp(2.2rem, 1rem + 5.6vw, 5.6rem); }
-.beat.statement .t::before { inset: -3rem -4rem; }
+/* rail */
+.rail { position: fixed; z-index: 20; inset: 0 0 auto 0; height: calc(var(--rail) + env(safe-area-inset-top, 0px)); padding-top: env(safe-area-inset-top, 0px); display: flex; align-items: center; gap: 1rem; background: var(--ground); border-bottom: 1px solid var(--rule); }
+.rail .yr { font-family: var(--f-display); font-style: italic; font-size: 1.25rem; color: var(--accent); white-space: nowrap; }
+.rail .pl { font-family: var(--f-caps); letter-spacing: .12em; font-size: .78rem; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1; }
+.rail .bar { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; }
+.rail .bar i { display: block; height: 100%; width: 0; background: var(--accent); }
+.trk { display: flex; align-items: center; gap: .55rem; font-family: var(--f-caps); font-size: .72rem; letter-spacing: .12em; color: var(--dim); white-space: nowrap; }
+.trk ol { display: flex; align-items: center; gap: 5px; }
+.trk li { width: 11px; height: 11px; border: 1.5px solid var(--dim); transition: background .6s, border-color .6s, transform .6s; }
+.trk li.b { height: 0; width: 15px; border-width: 0 0 2px 0; }
+.trk li.lit { border-color: var(--accent); background: var(--accent); }
+.trk li.now { transform: scale(1.5); }
+@media (max-width: 620px) { .trk span { display: none; } .rail .pl { font-size: .7rem; } }
 
-/* Width caps for reading */
-@media (max-width: 720px) {
-  .beat .t { max-width: 100%; }
-  .beat .t::before { inset: -1.4rem -1rem; border-radius: 40px; }
-  .beats { gap: 34vh; }
-}
-
-/* Entrance: text beats rise into place; rest state is visible if script never runs */
-.js .beat .t, .js .cmd, .js .scrollcard { opacity: 0; transform: translateY(26px); transition: opacity .9s ease, transform .9s ease; }
-.js .beat.in .t, .js .in.cmd, .js .in.scrollcard { opacity: 1; transform: none; }
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  :root { transition: none; }
-  .plate { transition: opacity .3s; }
-  .js .beat .t, .js .cmd, .js .scrollcard { transition: none; transform: none; }
-}
-
-/* Hero */
-.hero { padding-top: calc(70px + env(safe-area-inset-top, 0px)); padding-bottom: 12vh; }
-.hero-in { max-width: 74rem; margin-inline: auto; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: clamp(1.5rem, 4vw, 4rem); align-items: center; }
-.hero .kick { font-family: var(--f-caps); letter-spacing: .16em; color: var(--accent); font-size: .9rem; }
-.hero h1 { font-size: clamp(3.2rem, 1.2rem + 9vw, 8.4rem); line-height: .9; letter-spacing: -.015em; margin-block: .25em .3em; }
-.hero h1 em { display: block; font-size: .46em; line-height: 1.1; letter-spacing: 0; color: var(--accent); margin-top: .35em; }
-.hero .lede { font-size: clamp(1.1rem, 1rem + .6vw, 1.45rem); max-width: 30rem; color: var(--dim); }
-.hero .how { margin-top: 2rem; display: flex; flex-wrap: wrap; gap: .5rem 1.6rem; font-family: var(--f-caps); letter-spacing: .1em; font-size: .82rem; color: var(--dim); }
-.hero .how b { color: var(--ink); font-weight: 400; }
-.hero .down { margin-top: 2.4rem; display: inline-block; font-family: var(--f-display); font-style: italic; font-size: 1.3rem; color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--accent); }
-.fp { margin: 0; justify-self: center; width: min(100%, 27rem); position: relative; }
-.fp .ttl { position: absolute; z-index: 2; left: 0; right: 0; top: 0; padding: 1.4rem 1rem 3.6rem; text-align: center; text-wrap: balance; font-family: var(--f-caps); font-size: clamp(1.4rem, 1.1rem + 1.2vw, 1.9rem); letter-spacing: .16em; line-height: 1.15; color: var(--ink); background: linear-gradient(to bottom, var(--ground) 0%, var(--ground-a) 55%, transparent 100%); text-shadow: 0 0 .5em var(--ground), 0 0 .15em var(--ground); pointer-events: none; }
+/* hero */
+.hero { padding-top: calc(var(--rail) + env(safe-area-inset-top, 0px) + 5vh); padding-bottom: 9vh; min-height: 100svh; display: grid; align-items: center; }
+.hero-in { width: 100%; max-width: 76rem; margin-inline: auto; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: clamp(1.5rem, 4vw, 4.5rem); align-items: center; }
+.hero h1 { font-size: clamp(3.2rem, 1.1rem + 9.2vw, 8.6rem); line-height: .9; letter-spacing: -.015em; }
+.hero h1 em { display: block; font-size: .44em; line-height: 1.1; letter-spacing: 0; color: var(--accent); margin-top: .4em; }
+.hero .lede { margin-top: 1.8rem; font-size: 1.12em; max-width: 31rem; color: var(--dim); }
+.hero .cn { margin-top: 1.3rem; font-size: .86em; max-width: 31rem; color: var(--dim); }
+.hero .down { margin-top: 2rem; display: inline-block; font-family: var(--f-display); font-style: italic; font-size: 1.5rem; color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--accent); }
+.fp { justify-self: center; width: min(100%, 27rem); position: relative; }
 .fp img { display: block; width: 100%; height: auto; mix-blend-mode: var(--plate-blend); filter: var(--plate-filter); opacity: var(--plate-op); transform: rotate(1.4deg); }
-.fp figcaption { margin-top: 1rem; font-family: var(--f-caps); letter-spacing: .08em; font-size: .72rem; color: var(--dim); }
-@media (max-width: 820px) { .hero-in { grid-template-columns: minmax(0, 1fr); } .fp { width: min(100%, 20rem); order: -1; } .hero { padding-top: calc(56px + env(safe-area-inset-top, 0px)); } }
+.fp .ttl { position: absolute; z-index: 2; inset: 0 0 auto 0; padding: 1.4rem 1rem 3.6rem; text-align: center; font-family: var(--f-caps); font-size: clamp(1.4rem, 1.1rem + 1.2vw, 1.9rem); letter-spacing: .16em; line-height: 1.15; background: linear-gradient(to bottom, var(--ground) 0%, var(--ground) 40%, transparent 100%); pointer-events: none; }
+.fp figcaption, .cap, figure.ins figcaption { font-family: var(--f-caps); letter-spacing: .07em; font-size: .72rem; line-height: 1.45; color: var(--dim); }
+.fp figcaption { margin-top: 1rem; }
+@media (max-width: 820px) { .hero-in { grid-template-columns: minmax(0, 1fr); } .fp { width: min(100%, 19rem); order: -1; } .hero { padding-top: calc(var(--rail) + env(safe-area-inset-top, 0px) + 2vh); } }
 
-/* Factions */
-.facts { position: relative; padding-block: 16vh; }
-.facts .head { max-width: 46rem; margin: 0 auto 4rem; text-align: center; display: flex; flex-direction: column; gap: 1rem; }
+/* scenes: a pinned stage and a column of beats */
+.scene { position: relative; }
+.stage { position: sticky; top: calc(var(--rail) + env(safe-area-inset-top, 0px)); height: 40svh; z-index: 2; overflow: hidden; background: var(--ground); }
+.stage::after { content: ''; position: absolute; inset: auto 0 0 0; height: 26%; background: linear-gradient(transparent, var(--ground)); pointer-events: none; }
+.plate { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; filter: var(--plate-filter); mix-blend-mode: var(--plate-blend); transition: opacity 1.1s ease, transform 2.8s cubic-bezier(.2, .6, .2, 1), object-position 2.8s cubic-bezier(.2, .6, .2, 1); }
+.plate.photo { filter: var(--photo-filter); }
+.plate.on { opacity: var(--plate-op); }
+.cap { position: absolute; z-index: 1; left: max(16px, env(safe-area-inset-left, 0px)); right: 1rem; bottom: .45rem; }
+.col { position: relative; z-index: 1; max-width: 39rem; margin-inline: auto; }
+.beat { min-height: 46svh; display: flex; flex-direction: column; justify-content: center; gap: 1em; padding-block: 2.4rem; min-width: 0; }
+.beat .tx { display: flex; flex-direction: column; gap: 1em; min-width: 0; }
+.beat .big { font-family: var(--f-display); font-size: clamp(2.2rem, 1.5rem + 2.4vw, 3.6rem); line-height: 1; }
+.beat blockquote { margin: 0; padding-left: 1.1rem; border-left: 3px solid var(--accent); font-family: var(--f-display); font-style: italic; font-size: 1.32em; line-height: 1.32; }
+.beat blockquote + .src { padding-left: 1.25rem; }
+.beat .key { font-family: var(--f-display); font-size: 1.36em; line-height: 1.3; }
+.opener { min-height: 62svh; display: flex; flex-direction: column; justify-content: center; gap: .5rem; padding-block: 3rem 1rem; }
+.opener .num { font-family: var(--f-display); font-style: italic; font-size: clamp(4.5rem, 3rem + 7vw, 9rem); line-height: .8; color: var(--accent); }
+.opener h2 { font-size: clamp(2.6rem, 1.6rem + 3.6vw, 4.8rem); line-height: .96; }
+.opener .lab { margin-top: .8rem; }
+.say { text-align: left; }
+.say .hh { font-family: var(--f-display); font-size: clamp(2.6rem, 1.5rem + 4vw, 5rem); line-height: 1; }
+.say.q .hh { font-style: italic; }
+.say .hh em { color: var(--accent); }
+figure.ins img { display: block; width: 100%; height: auto; border: 1px solid var(--rule); filter: saturate(.8); }
+figure.ins figcaption { margin-top: .5rem; }
+figure.ins.tall { max-width: 15rem; }
+figure.ins.coin { max-width: 22rem; }
+@media (min-width: 900px) {
+  .scene.split { display: grid; grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr); }
+  .scene.split > .stage { grid-row: 1; grid-column: 1; height: calc(100svh - var(--rail)); -webkit-mask-image: linear-gradient(to right, #000 80%, transparent); mask-image: linear-gradient(to right, #000 80%, transparent); }
+  .scene.split > .stage::after { height: 12%; }
+  .scene.split > .col { grid-row: 1; grid-column: 2; max-width: none; margin: 0; padding-left: clamp(1.5rem, 4vw, 4.5rem); padding-right: max(clamp(1.5rem, 5vw, 6rem), env(safe-area-inset-right, 0px)); }
+  .scene.split.flip > .stage { grid-column: 2; -webkit-mask-image: linear-gradient(to left, #000 80%, transparent); mask-image: linear-gradient(to left, #000 80%, transparent); }
+  .scene.split.flip > .col { grid-column: 1; padding-right: clamp(1.5rem, 4vw, 4.5rem); padding-left: max(clamp(1.5rem, 5vw, 6rem), env(safe-area-inset-left, 0px)); }
+  .scene.split > .col { padding-bottom: 20svh; }
+  .scene.split .beat, .scene.split .opener { max-width: 33rem; margin-inline: auto; }
+  .scene.split .beat { min-height: 72svh; }
+  .scene.split .opener { min-height: 86svh; }
+  .scene.split .beat.fig { display: grid; grid-template-columns: minmax(0, 1fr) 9.5rem; column-gap: 1.6rem; align-content: center; align-items: start; }
+  .scene.split .beat.fig > :not(figure) { grid-column: 1; }
+  .scene.split .beat.fig > figure { grid-column: 2; grid-row: 1 / span 4; }
+  .scene.split .cap { right: 22%; }
+  .scene.split.flip .cap { left: 22%; right: 1rem; text-align: right; }
+  .scene.band > .stage { height: 48svh; }
+  .scene.band > .col { max-width: 62rem; }
+  .scene.band .beat, .scene.band .opener { max-width: 36rem; margin-inline: auto; width: 100%; }
+  .scene.band .beat.fig { max-width: none; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2.6rem; align-items: center; }
+  .scene.band .beat.fig.narrow { grid-template-columns: minmax(0, 1.5fr) minmax(0, .6fr); max-width: 50rem; }
+}
+.scene.band .beat { min-height: 44svh; }
+.scene.band > .col, .scene > .col { padding-bottom: 8svh; }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.mapstage { display: grid; place-items: center; }
+.mapstage svg { height: 94%; width: auto; max-width: 96%; }
+.map .pt circle { fill: var(--ground); stroke: var(--ink); stroke-width: 1.4; transition: fill .6s, stroke .6s; }
+.map .pt text { font-family: var(--f-caps); fill: var(--ink); opacity: .45; transition: opacity .6s; letter-spacing: .04em; }
+.map .pt.seen circle { fill: var(--ink); }
+.map .pt.now circle { fill: var(--accent); stroke: var(--accent); }
+.map .pt.now text, .map .pt.seen text { opacity: 1; }
+.map .pt .pulse { fill: none; stroke: var(--accent); opacity: 0; }
+.map .pt.now .pulse { animation: pulse 2.2s ease-out infinite; }
+@keyframes pulse { 0% { opacity: .8; r: 5px; } 100% { opacity: 0; r: 20px; } }
+
+/* full-width pages of large type */
+.inter { min-height: 88svh; display: grid; place-items: center; text-align: center; padding-block: 12vh; }
+.inter > div { max-width: 58rem; display: flex; flex-direction: column; align-items: center; gap: 1.6rem; min-width: 0; width: 100%; }
+.inter .hh { font-family: var(--f-display); font-size: clamp(3rem, 1.4rem + 7.4vw, 8rem); line-height: .95; text-wrap: balance; }
+.inter .hh em { color: var(--accent); }
+.inter.q .hh { font-style: italic; }
+.inter p:not(.hh):not(.lab):not(.src) { max-width: 34rem; }
+
+/* tally marks */
+.marks { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: var(--gy, 6px) 0; width: 100%; max-width: var(--mw, 40rem); margin-inline: auto; }
+.marks i { display: block; justify-self: center; width: var(--mwid, 2px); height: var(--mh, 12px); background: var(--ink); transform: rotate(var(--r, 0deg)); transition: opacity .7s ease var(--d, 0s), background-color .7s ease var(--d, 0s); }
+.marks.run i { opacity: .14; }
+.marks.run i.keep { opacity: 1; background: var(--accent); }
+.marks.few { --mwid: 3px; --mh: 34px; --cols: 41; --mw: 46rem; }
+.marks.many { --cols: 48; --mh: 10px; --gy: 5px; }
+@media (max-width: 700px) { .marks.few { --cols: 14; --mh: 26px; --gy: 10px; --mw: 18rem; } .marks.many { --cols: 32; --mh: 8px; --gy: 4px; } }
+
+/* an entry on the Scroll */
+.scard { background: var(--paper); border: 1px solid var(--ink); box-shadow: 7px 7px 0 hsl(var(--hue) 30% 20% / .16); padding: 1.3rem 1.4rem 1.4rem; display: flex; flex-direction: column; gap: .9rem; }
+.scard .k { display: flex; justify-content: space-between; gap: 1rem; font-family: var(--f-caps); letter-spacing: .13em; font-size: .78rem; color: var(--accent); }
+.scard .k span { color: var(--dim); }
+.scard h3 { font-size: clamp(1.7rem, 1.3rem + 1.2vw, 2.3rem); line-height: 1.05; }
+.scard .n { font-size: .92em; color: var(--dim); }
+.opts { display: flex; flex-wrap: wrap; gap: .5rem .6rem; counter-reset: o; }
+.opts li { counter-increment: o; display: flex; align-items: baseline; gap: .5rem; border: 1px solid var(--rule); padding: .28rem .7rem .34rem .5rem; font-family: var(--f-display); font-size: 1.18em; line-height: 1.2; }
+.opts li::before { content: counter(o, upper-alpha); font-family: var(--f-caps); font-size: .68em; color: var(--accent); }
+.opts.long { flex-direction: column; gap: .45rem; }
+.opts.long li { font-family: var(--f-body); font-size: 1em; align-items: baseline; padding: .5rem .8rem .55rem .6rem; }
+.opts.long li b { font-family: var(--f-display); font-weight: 400; font-size: 1.22em; }
+.scard .blank { height: 1.9rem; border-bottom: 2px solid var(--ink); position: relative; }
+.scard .blank::after { content: 'in his own words'; position: absolute; right: 0; bottom: .35rem; font-family: var(--f-caps); font-size: .7rem; letter-spacing: .1em; color: var(--dim); }
+
+/* factions */
+.facts { padding-block: 16vh; }
+.facts .head { max-width: 44rem; margin: 0 auto 3.4rem; text-align: center; display: flex; flex-direction: column; gap: 1.1rem; align-items: center; }
+.facts .head h2 { font-size: clamp(2.4rem, 1.2rem + 4.4vw, 5rem); line-height: .98; }
 .fcards { max-width: 78rem; margin-inline: auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(1rem, 2vw, 2rem); }
 .fc { border-top: 3px solid var(--ink); padding-top: 1rem; display: flex; flex-direction: column; gap: .7rem; min-width: 0; }
-.js .fc { opacity: 0; transform: translateY(24px); transition: opacity .9s ease, transform .9s ease; }
-.js .fc.in { opacity: 1; transform: none; }
 .fc h3 { font-size: clamp(1.8rem, 1.2rem + 1.4vw, 2.6rem); line-height: 1; }
-.fc .tag { font-family: var(--f-caps); letter-spacing: .12em; font-size: .78rem; color: var(--accent); }
-.fc p { font-size: .98rem; line-height: 1.55; color: var(--ink); }
+.fc .tag, .outside .tag { font-family: var(--f-caps); letter-spacing: .12em; font-size: .78rem; color: var(--accent); }
+.fc p:not(.tag) { font-size: .92em; line-height: 1.55; }
 .fc.fourth { border-top-color: var(--accent); background: var(--ink); color: var(--ground); padding: 1.2rem 1.2rem 1.4rem; margin-top: -1.2rem; }
-.fc.fourth p, .fc.fourth h3 { color: var(--ground); }
 .fc.fourth .tag { color: var(--ground); opacity: .8; }
-.fnote { max-width: 40rem; margin: 3rem auto 0; font-size: .92rem; color: var(--dim); text-align: center; }
-.facts .head.sub2 { margin: 5rem auto 2rem; }
-.fcards.two { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 52rem; }
+.fcards.two { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 52rem; margin-top: 3.4rem; }
 .fc.alt { border-top-color: var(--accent); }
-.outside { max-width: 40rem; margin: 4rem auto 0; text-align: center; display: flex; flex-direction: column; gap: .8rem; }
-.outside .tag { font-family: var(--f-caps); letter-spacing: .12em; font-size: .78rem; color: var(--accent); }
-.outside p:last-child { font-size: 1rem; }
+.outside { max-width: 44rem; margin: 3.6rem auto 0; padding-top: 1.2rem; border-top: 1px solid var(--rule); display: flex; flex-direction: column; gap: .7rem; text-align: center; }
 @media (max-width: 1000px) { .fcards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .fcards, .fcards.two { grid-template-columns: minmax(0, 1fr); } .fc.fourth { margin-top: 0; } }
 
-/* Divided command */
-.cmdwrap { padding-block: 14vh; }
-.cmd { max-width: 70rem; margin-inline: auto; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); gap: clamp(1.5rem, 5vw, 5rem); }
-.cmd h3 { font-size: clamp(1.7rem, 1.2rem + 1.6vw, 2.6rem); margin-bottom: .3rem; }
-.cmd .sub { font-family: var(--f-caps); letter-spacing: .12em; font-size: .78rem; color: var(--accent); margin-bottom: 1.2rem; }
-.cmd ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .9rem; }
-.cmd li { padding-left: 1.4rem; position: relative; font-size: .98rem; line-height: 1.5; }
-.cmd li::before { content: ''; position: absolute; left: 0; top: .62em; width: .8rem; height: 1px; background: var(--ink); }
-.cmd li b { font-family: var(--f-display); font-weight: 400; font-size: 1.15em; }
-.cmd .col { min-width: 0; }
-.cmd .rome li { padding-left: 0; padding-bottom: 1.2rem; border-left: 3px solid var(--ink); padding-left: 1.1rem; }
-.cmd .rome li::before { display: none; }
-@media (max-width: 760px) { .cmd { grid-template-columns: minmax(0, 1fr); } }
+/* reveal */
+.js .rv { opacity: 0; transform: translateY(24px); transition: opacity .9s ease, transform .9s ease; }
+.js .rv.in { opacity: 1; transform: none; }
+.js .fcards .rv:nth-child(2) { transition-delay: .25s; } .js .fcards .rv:nth-child(3) { transition-delay: .5s; } .js .fcards .rv:nth-child(4) { transition-delay: 1.1s; }
 
-/* Maps */
-.map { width: 100%; height: auto; display: block; }
-.map text { font-family: var(--f-caps); letter-spacing: .06em; fill: var(--ink); }
-.map .sea { fill: url(#hatch); stroke: var(--ink); stroke-width: 1.2; }
-.map .coast { fill: none; stroke: var(--ink); stroke-width: 1.4; }
-.map .river { fill: none; stroke: var(--ink); stroke-width: 1; stroke-dasharray: 3 3; }
-.map .pt circle { fill: var(--ground); stroke: var(--ink); stroke-width: 1.4; transition: fill .6s, r .6s; }
-.map .pt text { font-size: 10.5px; opacity: .55; transition: opacity .6s; }
-.map .pt.seen circle { fill: var(--ink); }
-.map .pt.seen text { opacity: 1; }
-.map .pt.now circle { fill: var(--accent); stroke: var(--accent); }
-.map .pt.now text { opacity: 1; font-weight: 700; }
-.map .pulse { fill: none; stroke: var(--accent); stroke-width: 1.4; opacity: 0; }
-.map .pt.now .pulse { animation: pulse 2s ease-out infinite; }
-@keyframes pulse { 0% { r: 5; opacity: .9; } 100% { r: 22; opacity: 0; } }
-.mini { position: fixed; z-index: 31; right: max(16px, env(safe-area-inset-right, 0px)); top: calc(40px + env(safe-area-inset-top, 0px)); width: 84px;
-  opacity: 0; transition: opacity .8s; pointer-events: none; }
-.mini.on { opacity: .95; }
-@media (max-width: 900px) { .mini { display: none; } }
-.bigmap { max-width: 34rem; margin: 0 auto; }
-.fort-map .bigmap { max-height: 76vh; width: auto; max-width: 100%; margin-inline: auto; }
-.mapfig { display: flex; justify-content: center; padding-block: 2rem; }
+/* closing sections */
+.wide { padding-block: 14vh; }
+.wide .wrap { max-width: 70rem; margin-inline: auto; display: flex; flex-direction: column; gap: 4.5rem; }
+.wide h2 { font-size: clamp(2.8rem, 1.4rem + 5.4vw, 6rem); line-height: .95; }
+.wide .lead { max-width: 40rem; display: flex; flex-direction: column; gap: 1.1rem; }
+.wide .sub { font-family: var(--f-display); font-size: clamp(1.7rem, 1.3rem + 1.4vw, 2.5rem); line-height: 1.05; }
+.blk { display: flex; flex-direction: column; gap: 1.4rem; }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1.2rem, 3vw, 2.5rem); align-items: start; }
+.four { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(1rem, 2vw, 1.8rem); }
+.three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1rem, 2.4vw, 2.2rem); }
+.four > *, .three > *, .two > * { min-width: 0; }
+.cell { border-top: 2px solid var(--ink); padding-top: .8rem; display: flex; flex-direction: column; gap: .45rem; }
+.cell h3 { font-size: 1.5em; line-height: 1.05; }
+.cell p { font-size: .92em; }
+.cell .n { font-family: var(--f-display); font-style: italic; font-size: 2.4em; line-height: .8; color: var(--accent); }
+.where svg { display: block; width: 100%; height: auto; color: var(--ink); }
+.where text { font-family: var(--f-caps); letter-spacing: .12em; fill: currentColor; }
+.votes b { font-family: var(--f-display); font-weight: 400; font-size: 1.5em; display: block; line-height: 1.1; }
+.pick { background: var(--ink); color: var(--ground); padding: clamp(1.4rem, 4vw, 3rem); display: flex; flex-direction: column; gap: 1.3rem; }
+.pick .sub { color: var(--ground); }
+.pick p { max-width: 38rem; }
+.pick .words { display: flex; flex-wrap: wrap; gap: .6rem; }
+.pick button { font: inherit; font-family: var(--f-display); font-size: 1.5em; line-height: 1; padding: .55rem 1rem .65rem; background: transparent; color: var(--ground); border: 1.5px solid var(--ground); cursor: pointer; transition: background .3s, color .3s; }
+.pick button:hover, .pick button:focus-visible { background: hsl(var(--hue) 27% 84% / .18); outline: none; }
+.pick button[aria-pressed="true"] { background: var(--ground); color: var(--ink); }
+.pick .said { min-height: 1.6em; font-family: var(--f-display); font-style: italic; font-size: 1.2em; }
+.note { border: 1px solid var(--rule); padding: 1.3rem 1.4rem; display: flex; flex-direction: column; gap: .8rem; max-width: 44rem; background: var(--paper); }
+.note b { font-family: var(--f-caps); font-weight: 400; letter-spacing: .13em; font-size: .84rem; color: var(--accent); }
+@media (max-width: 900px) { .four { grid-template-columns: repeat(2, minmax(0, 1fr)); } .three, .two { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 480px) { .four { grid-template-columns: minmax(0, 1fr); } }
 
-/* Masada canvas */
-.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* credits */
+.credits { padding-block: 3rem 5rem; border-top: 1px solid var(--rule); font-size: .84rem; color: var(--dim); }
+.credits > div { max-width: 70rem; margin-inline: auto; }
+.credits summary { cursor: pointer; font-family: var(--f-caps); letter-spacing: .12em; }
+.credits ol { margin-top: 1rem; display: grid; gap: .3rem; }
+.credits p { margin-top: 1rem; max-width: 52rem; }
 
-/* The Scroll (game section) */
-.gamewrap { padding-block: 16vh 10vh; }
-.game { max-width: 72rem; margin-inline: auto; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: clamp(1.5rem, 5vw, 5rem); align-items: start; }
-.game h2 { font-size: clamp(2.4rem, 1.4rem + 4vw, 5rem); line-height: .95; margin-bottom: 1.4rem; }
-.game .body { display: flex; flex-direction: column; gap: 1.1em; min-width: 0; }
-.game .body p { text-wrap: pretty; }
-.roles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem; margin-block: .6rem; }
-.roles div { border-top: 3px solid var(--ink); padding-top: .7rem; }
-.roles div:last-child { border-top-color: var(--accent); }
-.roles h3 { font-size: 1.7rem; line-height: 1; margin-bottom: .4rem; }
-.roles p { font-size: .95rem; line-height: 1.5; }
-.scrollcard { position: sticky; top: 90px; min-width: 0; }
-.sc { position: relative; padding: 2.2rem 1.6rem 2rem; background: var(--ground); border: 1px solid var(--rule);
-  box-shadow: 0 1px 0 var(--rule), 0 14px 30px -18px hsl(var(--hue) 40% 5% / .6); }
-.sc::before, .sc::after { content: ''; position: absolute; left: -10px; right: -10px; height: 16px; border-radius: 8px; background: var(--ink); opacity: .9; }
-.sc::before { top: -8px; } .sc::after { bottom: -8px; }
-.sc h3 { font-size: 1.6rem; text-align: center; margin-bottom: 1.2rem; letter-spacing: .02em; }
-.sc ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1.05rem; counter-reset: e; }
-.sc li { counter-increment: e; display: grid; grid-template-columns: 1.6rem minmax(0, 1fr); column-gap: .6rem; row-gap: .25rem; align-items: end; font-size: .9rem; }
-.sc li > * { grid-column: 2; }
-.sc li::before { grid-row: 1 / span 2; align-self: start; }
-.sc .q { font-size: .8rem; color: var(--dim); font-style: italic; }
-.sc li::before { content: counter(e); font-family: var(--f-display); font-style: italic; color: var(--accent); font-size: 1.15rem; line-height: 1; }
-.sc .ln { border-bottom: 1.5px solid var(--ink); height: 1.5rem; }
-.sc .lt { display: flex; flex-wrap: wrap; gap: .35rem 1rem; align-items: center; font-family: var(--f-caps); letter-spacing: .06em; font-size: .82rem; min-height: 1.5rem; }
-.sc .lt span { display: inline-flex; gap: .35rem; align-items: center; }
-.sc .lt span::before { content: ''; width: .85rem; height: .85rem; border: 1.5px solid var(--ink); border-radius: 50%; }
-.sc .cp { margin-top: 1.4rem; font-size: .78rem; color: var(--dim); text-align: center; line-height: 1.4; }
-.note { margin-top: 1rem; padding: 1.1rem 1.2rem; border-left: 3px solid var(--accent); font-size: .96rem; display: flex; flex-direction: column; gap: .6em; background: color-mix(in srgb, var(--ink) 5%, transparent); }
-.note b { font-family: var(--f-caps); letter-spacing: .12em; font-weight: 400; color: var(--accent); font-size: .82rem; }
-@media (max-width: 860px) { .game { grid-template-columns: minmax(0, 1fr); } .scrollcard { position: static; } .roles { grid-template-columns: minmax(0, 1fr); } }
-
-/* Credits */
-.credits { padding-block: 6vh 14vh; }
-.credits-in { max-width: 56rem; margin-inline: auto; font-size: .9rem; color: var(--dim); display: flex; flex-direction: column; gap: 1rem; }
-.credits summary { cursor: pointer; font-family: var(--f-caps); letter-spacing: .12em; color: var(--ink); font-size: .9rem; }
-.credits ol { columns: 2 22rem; column-gap: 2rem; padding-left: 1.4rem; margin: 1rem 0 0; font-size: .82rem; line-height: 1.45; }
-.credits li { break-inside: avoid; margin-bottom: .3rem; }
-
-
-/* Photographs and objects: set into the text column like plates tipped into a book */
-.beat .obj { margin: 0; display: flex; flex-direction: column; gap: .55rem; }
-.beat .obj img { display: block; align-self: flex-start; width: auto; max-width: 100%; height: auto; max-height: 58vh;
-  border: 1px solid var(--rule); background: var(--ground); filter: saturate(.75) sepia(.08);
-  box-shadow: 0 16px 34px -20px hsl(var(--hue) 40% 5% / .7); }
-.beat .obj.sm img { width: auto; max-width: min(100%, 15rem); max-height: 46vh; }
-.beat.statement .obj { align-items: center; }
-.beat.statement .obj img { align-self: center; max-width: min(100%, 32rem); }
-.beat .obj figcaption { font-size: .8rem; line-height: 1.45; color: var(--dim); }
-.beat.statement .obj figcaption { max-width: 32rem; }
-.beat .obj .cr { font-family: var(--f-caps); letter-spacing: .06em; font-size: .72rem; opacity: .9; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .beat .obj img { filter: saturate(.7) brightness(.88); } }
-:root[data-theme="dark"] .beat .obj img { filter: saturate(.7) brightness(.88); }
-
-/* Last fortresses */
-.fort { padding-block: 14vh; }
-.fort-in { max-width: 70rem; margin-inline: auto; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .9fr); gap: clamp(1.5rem, 5vw, 5rem); align-items: start; }
-.fort-text { display: flex; flex-direction: column; gap: 38vh; padding-block: 8vh 24vh; min-width: 0; }
-.fort-map { position: sticky; top: 12vh; min-width: 0; }
-@media (max-width: 760px) {
-  .fort-in { grid-template-columns: minmax(0, 1fr); }
-  .fort-map { order: -1; top: calc(44px + env(safe-area-inset-top, 0px)); z-index: 3; background: var(--ground-a); padding-block: .4rem; }
-  .fort-map .bigmap { max-height: 34vh; width: auto; margin-inline: auto; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .plate, .js .rv, .marks i, :root { transition: none !important; }
+  .js .rv { opacity: 1; transform: none; }
+  .map .pt.now .pulse { animation: none; }
 }
-</style>
 
-<script>document.documentElement.classList.add('js')</script>
-<div class="rail" aria-hidden="true"><span class="yr" id="railYr">67 CE</span><span class="pl" id="railPl">Jotapata</span><div class="bar"><i id="railBar"></i></div></div>
-<div class="mini" id="mini" aria-hidden="true"></div>
+/* hero content note */
+.hero .note.cn-box { margin-top: 1.4rem; font-size: .9em; max-width: 31rem; }
+
+/* the spectrum of answers to Rome */
+.specstage { display: grid; place-items: center; }
+.spec { width: min(92%, 34rem); display: flex; flex-direction: column; gap: 1.6rem; }
+.spec-q { font-family: var(--f-display); font-style: italic; font-size: clamp(1.4rem, 1.1rem + 1.2vw, 2rem); line-height: 1.15; text-align: center; }
+.spec-line { position: relative; height: 2.2rem; }
+.spec-bar, .spec-fill { position: absolute; left: 6%; top: 50%; height: 2px; background: var(--rule); }
+.spec-bar { right: 6%; }
+.spec-fill { width: 0; background: var(--accent); transition: width 1s ease; }
+.spec-end { position: absolute; top: -1.1rem; font-family: var(--f-caps); letter-spacing: .12em; font-size: .72rem; color: var(--dim); }
+.spec-end.l { left: 0; } .spec-end.r { right: 0; }
+.spec-pts { position: relative; height: 6.5rem; margin-top: calc(-1.1rem - 8px); }
+.spec-pts li { position: absolute; top: 0; width: 7.5rem; margin-left: -3.75rem; display: flex; flex-direction: column; align-items: center; gap: .35rem; text-align: center; opacity: .22; transform: translateY(10px); transition: opacity .8s ease, transform .8s ease; }
+.spec-pts li::before { content: ''; width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--ink); background: var(--ground); transition: background .6s, border-color .6s, transform .6s; }
+.spec-pts li:nth-child(1) { left: 12%; } .spec-pts li:nth-child(2) { left: 37%; } .spec-pts li:nth-child(3) { left: 63%; } .spec-pts li:nth-child(4) { left: 88%; }
+.spec-pts li b { font-family: var(--f-display); font-weight: 400; font-size: 1.15em; line-height: 1.05; }
+.spec-pts li span { font-family: var(--f-caps); letter-spacing: .1em; font-size: .7rem; color: var(--dim); }
+.spec-pts li.on { opacity: 1; transform: none; }
+.spec-pts li.on::before { background: var(--ink); }
+.spec-pts li.now::before { background: var(--accent); border-color: var(--accent); transform: scale(1.35); }
+.spec-pts li.now b { color: var(--accent); }
+@media (max-width: 560px) { .spec-pts li { width: 5.2rem; margin-left: -2.6rem; } .spec-pts li b { font-size: .95em; } }
+
+/* Sicarii and Zealots map */
+.sz-yr { position: absolute; top: .8rem; left: max(16px, env(safe-area-inset-left, 0px)); font-family: var(--f-display); font-style: italic; font-size: clamp(2rem, 1.4rem + 2vw, 3.2rem); color: var(--accent); }
+.sz .tok { transition: transform 1.1s cubic-bezier(.3, .7, .2, 1), opacity .8s ease; }
+.sz .tok circle { stroke: var(--ground); stroke-width: 2; }
+.sz .tok text { font-family: var(--f-caps); font-size: 12px; letter-spacing: .08em; fill: var(--ink); paint-order: stroke; stroke: var(--ground); stroke-width: 3px; }
+.sz .tok.s circle { fill: var(--accent); } .sz .tok.z circle { fill: var(--ink); }
+.sz .tok.gone { opacity: .35; }
+.sz .yav { transition: opacity .8s ease; }
+</style>
+<script>document.documentElement.classList.add("js")</script>
+<div class="rail gut" aria-hidden="true"><span class="yr" id="railYr">67 CE</span><span class="pl" id="railPl">Jotapata</span>
+  <div class="trk"><span>The Scroll</span><ol><li class="q" data-e="1"></li><li class="b" data-e="2"></li><li class="b" data-e="3"></li><li class="b" data-e="4"></li><li class="b" data-e="5"></li><li class="q" data-e="6"></li></ol></div>
+  <div class="bar"><i id="railBar"></i></div></div>
 
 <header class="hero gut" data-hue="84" data-year="67 CE" data-label="Jotapata">
   <div class="hero-in">
     <div>
       <h1>The Road to Masada<em>Read this before we play.</em></h1>
-      <p class="lede">In the spring of 73 CE, 960 people died on a rock above the Dead Sea. Almost everything we know about it comes from one man. This is how both of them got there. It takes about ten minutes.</p>
-      <p class="how"><span><b>Engravings</b> by Jan Luyken, 1704</span><span><b>Photographs</b> from Wikimedia Commons</span></p>
-      <p class="lede" style="margin-top:1.4rem;font-size:.95rem">Content note: this story includes mass suicide, the killing of children, crucifixion, and massacre. There is a note at the end on how we handle that in class.</p>
+      <p class="lede">In the spring of 73 CE, 960 people died in a mountain fortress above the Dead Sea. Almost everything we know about them comes from one man, who was not there. This page covers what you need before the game: who he was, how the war came, who the groups were, and what happened at Masada. It takes about ten minutes.</p>
+      <div class="note cn-box">
+        <b>A note before we start</b>
+        <p>This story contains mass suicide, parents killing their children, the killing of civilians, crucifixion and slavery. Some of you will argue positions you find repellent, and making a case is not the same as holding it.</p>
+        <p>If you need to step out, say &ldquo;I need a moment&rdquo; and go. Nobody will ask why. Your character goes quiet and the game carries on.</p>
+      </div>
       <a class="down" href="#cave">Begin</a>
     </div>
     <figure class="fp">
       <div class="ttl">MASADA:<br>THE RECKONING</div>
       <img src="plates/p00.jpg" alt="Engraved title page of a 1704 Dutch edition of Josephus: a chained woman in mourning sits among weapons while a soldier raises a torch." width="2000" height="3106">
-      <figcaption>Title page of <i>Alle de Werken</i> of Flavius Josephus, Amsterdam, 1704. Engraving by Jan Luyken. The chained, mourning woman is the old Roman image of Judaea captured.</figcaption>
+      <figcaption>Title page of <i>Alle de Werken</i> of Flavius Josephus, Amsterdam, 1704, engraved by Jan Luyken. The chained, mourning woman is the Roman image of Judaea captured.</figcaption>
     </figure>
   </div>
 </header>
 
 <main>
-<!-- ACT ONE: THE MAN -->
-<section class="scene" id="cave" data-hue="84" data-year="67 CE" data-label="Jotapata" data-pt="jot">
+<!-- I. THE MAN WITH THE PEN -->
+<section class="scene split" id="cave" data-hue="84" data-year="67 CE" data-label="Jotapata">
   <div class="stage" aria-hidden="true">
-    <img class="plate" data-id="17" data-cap="The siege of Jotapata &middot; RP-P-1896-A-19368-2321" src="plates/p17.jpg" alt="" loading="lazy" decoding="async">
+    <img class="plate" data-id="17" data-cap="The siege of Jotapata &middot; RP-P-1896-A-19368-2321" src="plates/p17.jpg" alt="" decoding="async">
     <img class="plate" data-id="18" data-cap="Josephus in the cave with forty companions &middot; RP-P-1896-A-19368-2322" src="plates/p18.jpg" alt="" loading="lazy" decoding="async">
     <div class="cap"></div>
   </div>
-  <div class="beats gut">
-    <article class="beat left" data-plate="17" data-fx="22" data-fy="58" data-fs="1.45">
-      <div class="t">
-        <p class="lab">Galilee, summer 67 CE</p>
-        <p class="big">Jotapata.</p>
-        <p>For forty-seven days a Roman army besieged the hill town of Jotapata. Its commander was a priest from Jerusalem, not yet thirty, named Joseph son of Matthias. The Romans built a ramp and brought up rams. The defenders poured boiling oil on the men below. On the forty-seventh day, before dawn and in a fog, the Romans came over the wall.</p>
-      </div>
+  <div class="col gut">
+    <header class="opener" data-plate="17" data-fx="62" data-fy="40">
+      <p class="num">I</p><h2>The man with the pen</h2><p class="lab">Galilee, summer 67 CE</p>
+    </header>
+    <article class="beat rv" data-plate="17" data-fx="30" data-fy="55" data-fs="1.12">
+      <p class="lab">Jotapata</p>
+      <p>In 67 CE a Roman army besieged the hill town of Jotapata in Galilee. Its commander was a priest from Jerusalem, not yet thirty, named Joseph son of Matthias. On the forty-seventh day, before dawn and in a fog, the Romans came over the wall.</p>
     </article>
-    <article class="beat right" data-plate="18" data-fx="62" data-fy="50" data-fs="1.5">
-      <div class="t">
-        <p class="lab">The cave</p>
-        <p>Joseph and forty men hid in a cave. When the Romans found them, they offered Joseph his life. He wanted to accept. The others drew their swords and said they would kill him first.</p>
-        <p>Joseph proposed a way out. They would draw lots, and each man would be killed by the next, so that no one had to kill himself. They agreed. One by one, the men in the cave were killed.</p>
-      </div>
-    </article>
-    <article class="beat statement" data-plate="18" data-fx="62" data-fy="50" data-fs="1.15">
-      <div class="t">
-        <p class="hh">Two men were <em>left.</em></p>
-        <p>One of them was Joseph. He persuaded the other to surrender with him.</p>
-        <p class="src">Josephus says the lots fell that way by chance, or by the providence of God. He never explained it further. <i>Jewish War</i> 3.387&ndash;391.</p>
-      </div>
+    <article class="beat rv" data-plate="18" data-fx="50" data-fy="50">
+      <p class="lab">The cave</p>
+      <p>Joseph hid in a cave with forty men. When the Romans found them and offered him his life, he wanted to take it, but the others drew their swords and said they would kill him first. So he talked them into drawing lots, each man to be killed by the next, so that no one would die by his own hand. One after another, they died.</p>
     </article>
   </div>
 </section>
 
-<section class="scene" id="caesar" data-hue="60" data-year="67&ndash;69 CE" data-label="The prophecy" data-pt="jot">
+<section class="inter gut" data-hue="84" data-year="67 CE" data-label="The cave">
+  <div>
+    <div class="marks few" data-n="41" data-keep="2" role="img" aria-label="Forty-one marks, of which two remain."></div>
+    <p class="hh rv">Two men were left.</p>
+    <p class="rv">One was Joseph. He persuaded the other to surrender with him, and later wrote that the lots fell that way by chance, or by the providence of God.</p>
+    <p class="src">Jewish War 3.387&ndash;391</p>
+  </div>
+</section>
+
+<section class="scene split flip" id="caesar" data-hue="60" data-year="67&ndash;69 CE" data-label="The prophecy">
   <div class="stage" aria-hidden="true">
     <img class="plate" data-id="22" data-cap="Josephus freed by Vespasian &middot; RP-P-1896-A-19368-2325" src="plates/p22.jpg" alt="" loading="lazy" decoding="async">
     <div class="cap"></div>
   </div>
-  <div class="beats gut">
-    <article class="beat statement quote" data-plate="22" data-fx="58" data-fy="48" data-fs="1.3">
-      <div class="t">
-        <p class="lab">Brought before the Roman general Vespasian, he said</p>
-        <p class="hh">&ldquo;You will be Caesar.&rdquo;</p>
-        <p class="src"><i>Jewish War</i> 3.399&ndash;402.</p>
-      </div>
+  <div class="col gut">
+    <article class="beat say q rv" data-plate="22" data-fx="72" data-fy="35" data-fs="1.1">
+      <p class="lab">Brought before the Roman general Vespasian, he said</p>
+      <p class="hh">&ldquo;You will be <em>Caesar.</em>&rdquo;</p>
+      <p class="src">Jewish War 3.399&ndash;402</p>
     </article>
-    <article class="beat left" data-plate="22" data-fx="40" data-fy="55" data-fs="1.4">
-      <div class="t">
-        <p class="lab">69 CE</p>
-        <figure class="obj sm"><img src="assets/vespasian.jpg" alt="" loading="lazy" decoding="async"><figcaption>Vespasian. Cast of a Roman portrait. <span class="cr">Statens Museum for Kunst, CC0.</span></figcaption></figure>
-        <p>Vespasian kept him in chains. Two years later the legions proclaimed Vespasian emperor, and he had Joseph set free. Joseph took the emperor&rsquo;s family name. From then on he was Flavius Josephus.</p>
-      </div>
-    </article>
-    <article class="beat right" data-plate="22" data-fx="70" data-fy="40" data-fs="1.6">
-      <div class="t">
-        <p class="lab">Why we know any of this</p>
-        <figure class="obj"><img src="assets/josephus_ms.jpg" alt="" loading="lazy" decoding="async"><figcaption>The opening of <i>The Jewish War</i> in a medieval Latin copy. <span class="cr">Cologne, Dombibliothek Ms. 163, public domain.</span></figcaption></figure>
-        <p>Josephus spent the rest of the war on the Roman side. Afterward he lived in Rome on the emperor&rsquo;s pension and wrote the history of the war, <i>The Jewish War</i>. Rome put down many revolts, and almost none left a record from the losing side. Between 6 and 9 CE a rebellion in Illyricum, across the Adriatic from Italy, tied down ten legions at once, and almost no one remembers it, because none of the rebels lived to write it down. The Jewish revolt is the exception. One of the men who fought Rome survived and wrote the whole war, and his book is the only full account we have. He wrote it under the protection of the family that won.</p>
-        <p class="bigi">How did a young priest end up commanding an army against Rome? Go back a century.</p>
-      </div>
+    <article class="beat rv" data-plate="22" data-fx="30" data-fy="60" data-yr="69 CE">
+      <p class="lab">69 CE</p>
+      <p>Two years later the army made Vespasian emperor. Joseph was freed and took his patrons&rsquo; family name, Flavius. He spent the rest of the war in the Roman camp and afterward lived in Rome, where he wrote <i>The Jewish War</i>.</p>
+      <p>Rome crushed many revolts, and almost none left an account from the losing side. This one did, because one of its commanders survived to write it, under the patronage of the emperors who had won.</p>
     </article>
   </div>
 </section>
 
-<!-- ACT TWO: THE ROAD -->
-<section class="scene" id="herod" data-hue="288" data-year="63 BCE" data-label="Rome arrives" data-pt="jer">
+<!-- II. HOW THE WAR CAME -->
+<section class="scene split" id="rome" data-hue="288" data-year="37 BCE" data-label="Rome and Judaea">
   <div class="stage" aria-hidden="true">
-    <img class="plate" data-id="01" data-cap="Roman soldiers storm the Temple, 63 BCE &middot; RP-P-1896-A-19368-2312" src="plates/p01.jpg" alt="" loading="lazy" decoding="async">
     <img class="plate" data-id="03" data-cap="Herod on his couch &middot; RP-P-1896-A-19368-2298" src="plates/p03.jpg" alt="" loading="lazy" decoding="async">
-    <img class="plate" data-id="05" data-cap="Herod opens David&rsquo;s tomb a second time &middot; RP-P-1896-A-19368-2301" src="plates/p05.jpg" alt="" loading="lazy" decoding="async">
-    <img class="plate" data-id="07" data-cap="Herod&rsquo;s golden eagle torn from the Temple &middot; RP-P-1896-A-19368-2316" src="plates/p07.jpg" alt="" loading="lazy" decoding="async">
-    <div class="cap"></div>
-  </div>
-  <div class="beats gut">
-    <article class="beat left" data-plate="01" data-fx="30" data-fy="42" data-fs="1.5">
-      <div class="t">
-        <p class="lab">63 BCE</p>
-        <p>In 63 BCE the Roman general Pompey took Jerusalem and walked into the inner room of the Temple, where only the high priest was allowed. He took nothing, but the Jews did not forget that he went in. Rome then let the Jews keep their Temple and their Law. Other provinces worshiped the emperor. In Jerusalem the priests offered a daily sacrifice <em>for</em> him instead. That arrangement held until 66 CE.</p>
-      </div>
-    </article>
-    <article class="beat right" data-plate="03" data-fx="55" data-fy="42" data-fs="1.45" data-yr="40 BCE">
-      <div class="t">
-        <p class="lab">40&ndash;4 BCE</p>
-        <p class="big">Herod the Great.</p>
-        <p>Rome made Herod king of the Jews. He ruled for thirty-three years with informers, a ban on public meetings, and quick death for rivals. He rebuilt the Temple on a doubled platform. In the desert he built fortress-palaces, among them one on a flat rock above the Dead Sea called Masada. Josephus says Herod built it as a refuge in case his own people rose against him.</p>
-        <figure class="obj"><img src="assets/temple_model.jpg" alt="" loading="lazy" decoding="async"><figcaption>Herod&rsquo;s Temple in the Israel Museum&rsquo;s model of first-century Jerusalem. <span class="cr">Photo: M.t.lifshits, CC BY-SA 3.0.</span></figcaption></figure>
-      </div>
-    </article>
-    <article class="beat left" data-plate="05" data-fx="32" data-fy="52" data-fs="1.6">
-      <div class="t">
-        <p>Herod trusted no one in his own family. He executed the wife he loved most, Mariamne, along with her brother, grandfather and mother, and had two of their sons strangled.</p>
-      </div>
-    </article>
-    <article class="beat statement quote" data-plate="05" data-fx="32" data-fy="52" data-fs="1.15">
-      <div class="t">
-        <p class="lab">The emperor Augustus is said to have remarked</p>
-        <p class="hh">&ldquo;It is better to be Herod&rsquo;s <em>pig</em> than his <em>son</em>.&rdquo;</p>
-        <p class="src">Macrobius, <i>Saturnalia</i> 2.4.11. In Greek it is a pun: <i>hys</i>, pig; <i>huios</i>, son. Herod kept kosher, so his pig was safe.</p>
-      </div>
-    </article>
-    <article class="beat right" data-plate="07" data-fx="82" data-fy="14" data-fs="1.7" data-yr="4 BCE">
-      <div class="t">
-        <p class="lab">4 BCE</p>
-        <p>As Herod lay dying, two teachers and their students tore down the golden Roman eagle he had set over the Temple gate. He had them burned alive. Then he died, and none of his sons could hold Judaea.</p>
-      </div>
-    </article>
-  </div>
-</section>
-
-<section class="scene" id="rome" data-hue="214" data-year="6&ndash;66 CE" data-label="Rome without a king" data-pt="cae">
-  <div class="stage" aria-hidden="true">
-    <img class="plate" data-id="09" data-cap="A Roman governor&rsquo;s soldiers disperse a Jewish crowd &middot; RP-P-1896-A-19368-2317" src="plates/p09.jpg" alt="" loading="lazy" decoding="async">
     <img class="plate" data-id="11" data-cap="Roman soldiers attack a crowd on the Mount of Olives &middot; RP-P-1896-A-19368-2311" src="plates/p11.jpg" alt="" loading="lazy" decoding="async">
     <div class="cap"></div>
   </div>
-  <div class="beats gut">
-    <article class="beat left" data-plate="09" data-fx="28" data-fy="62" data-fs="1.35" data-yr="6 CE">
-      <div class="t">
-        <p class="lab">6 CE</p>
-        <p class="big">No king between Rome and the Temple.</p>
-        <p>In 6 CE Rome took over Judaea directly and counted its people for taxes. A Galilean named Judas told the Jews not to pay, because God alone was their master. Rome crushed him. His idea survived.</p>
-      </div>
+  <div class="col gut">
+    <header class="opener" data-plate="03" data-fx="55" data-fy="45">
+      <p class="num">II</p><h2>How the war came</h2><p class="lab">Judaea, 37 BCE to 66 CE</p>
+    </header>
+    <article class="beat rv" data-plate="03" data-fx="60" data-fy="50" data-fs="1.12">
+      <p class="lab">Herod</p>
+      <p>Rome first ruled Judaea through a king of its own choosing, Herod, who kept the country quiet with informers and executions. He rebuilt the Temple in Jerusalem on a grand scale and fortified a string of palaces in the desert. One of them sat on Masada, a flat-topped mountain above the Dead Sea, which he stocked with enough food and weapons to last for years.</p>
     </article>
-    <article class="beat right" data-plate="11" data-fx="50" data-fy="16" data-fs="1.7">
-      <div class="t">
-        <p>The governors Rome sent were men of the second rank, with troops recruited from the Greek cities of the coast, who hated the Jews. Pontius Pilate raided the Temple treasury for an aqueduct and clubbed the crowd that protested. In Josephus&rsquo;s telling, each governor after him was worse than the last. Prophets gathered crowds and promised that God was about to act. Rome had one answer for all of them.</p>
-      </div>
+    <article class="beat rv" data-plate="11" data-fx="40" data-fy="50" data-yr="6 CE">
+      <p class="lab">6 CE</p>
+      <p>Ten years after Herod died, Rome began to govern Judaea directly and counted its people for taxes. In that year, 6 CE, a man known as Judas the Galilean told them not to pay, because God alone was their master. Rome crushed his revolt, but his family kept the idea alive for the next sixty years.</p>
     </article>
-  </div>
-</section>
-
-<section class="facts gut" id="factions" data-hue="156" data-year="First century CE" data-label="Who was who">
-  <div class="head">
-    <p class="lab" style="font-family:var(--f-caps);letter-spacing:.14em;color:var(--accent);font-size:.82rem">THE FACTIONS</p>
-    <h2 class="big" style="font-size:clamp(2.4rem,1.2rem + 4.4vw,5rem);line-height:.98">Four answers to one question.</h2>
-    <p>Josephus says the Jews of his day had four schools of thought. All agreed on one God and one Law. They disagreed about how to live under Rome. Your role sheet puts you inside one of them, or outside all of them.</p>
-  </div>
-  <div class="fcards" id="fcards">
-    <div class="fc"><p class="tag">PRIESTS AND LAND</p><h3>Sadducees</h3><p>The Temple aristocracy. They ran the Temple and kept terms with Rome. In a revolt they had the most to lose.</p></div>
-    <div class="fc"><p class="tag">TEACHERS AND VILLAGES</p><h3>Pharisees</h3><p>Teachers, not priests, popular with ordinary people. They held the oral tradition equal to the written Law, and that the Law could be kept under any ruler. In the war they split: some fought, some refused. Josephus was one.</p></div>
-    <div class="fc"><p class="tag">THE WITHDRAWN</p><h3>Essenes</h3><p>Separatists who thought the Temple corrupt and waited for God to end the age. Rome destroyed their settlement by the Dead Sea early in the war.</p></div>
-    <div class="fc fourth"><p class="tag">NO NAME</p><h3>The fourth philosophy</h3><p>Founded by Judas the Galilean. Paying tribute to Rome is slavery, and God alone is master. Josephus traces every rebel he dislikes back to it.</p></div>
-  </div>
-  <div class="fcards two" id="fcards2" style="margin-top:3rem">
-    <div class="fc alt"><p class="tag">DAGGER MEN</p><h3>Sicarii</h3><p>Heirs of Judas the Galilean. From the 50s CE they stabbed their enemies in festival crowds. Their first victim was the former high priest Jonathan, and most of their victims were Jews. This game is about them.</p></div>
-    <div class="fc alt"><p class="tag">THE WARTIME FACTION</p><h3>Zealots</h3><p>A different group: lower priests who seized the Temple during the war. They were no friends of the Sicarii. Many textbooks call every rebel &ldquo;a Zealot.&rdquo; Josephus does not, and this game does not.</p></div>
-  </div>
-  <div class="outside">
-    <p class="tag">AND SOME OF THE WITNESSES ARE NONE OF THESE</p>
-    <p>Samaritans worship on their own mountain and say Jerusalem has the wrong one. Nabatean traders sold to both sides. Roman soldiers and a Roman priest came with the legion. The account Josephus writes will say &ldquo;the Jews,&rdquo; and some of the people in the tent will object to being swallowed by that word.</p>
-  </div>
-</section>
-
-<section class="scene" id="straw" data-hue="352" data-year="66 CE" data-label="The war begins" data-pt="jer">
-  <div class="stage" aria-hidden="true">
-    <img class="plate" data-id="10" data-cap="Jews and Greeks fight at the synagogue in Caesarea &middot; RP-P-1896-A-19368-2318" src="plates/p10.jpg" alt="" loading="lazy" decoding="async">
-    <img class="plate" data-id="13" data-cap="A pleading king is stoned out of Jerusalem &middot; RP-P-1896-A-19368-2336" src="plates/p13.jpg" alt="" loading="lazy" decoding="async">
-    <div class="cap"></div>
-  </div>
-  <div class="beats gut">
-    <article class="beat right" data-plate="10" data-fx="55" data-fy="60" data-fs="1.5" data-pt="cae">
-      <div class="t">
-        <p class="lab">Caesarea, spring 66</p>
-        <p>In Caesarea, Jews and Greeks had fought for years over whose city it was. One Sabbath a Greek set an upturned pot at the door of the synagogue and sacrificed birds on it. In the fighting that followed, the Jews left the city with their Torah scrolls. They had paid the governor, Gessius Florus, eight talents to protect them. He took the money and did nothing.</p>
-      </div>
-    </article>
-    <article class="beat left" data-plate="13" data-fx="50" data-fy="45" data-fs="1.4" data-pt="jer">
-      <div class="t">
-        <p class="lab">Jerusalem, spring 66</p>
-        <p>Then Florus took seventeen talents from the Temple treasury. When the crowd mocked him, he sent in his soldiers, and Josephus says 3,600 people died. A pro-Roman king begged the city to stop and was stoned out of it. The priests ended the daily sacrifice for the emperor.</p>
-      </div>
-    </article>
-    <article class="beat statement" data-plate="13" data-fx="18" data-fy="26" data-fs="1.3">
-      <div class="t"><p class="hh">That meant <em>war.</em></p></div>
-    </article>
-    <article class="beat right" data-plate="13" data-fx="30" data-fy="40" data-fs="1.5">
-      <div class="t">
-        <p class="lab">The Sicarii</p>
-        <p>A Sicarii leader named Menahem, a descendant of Judas, seized Masada and its armory, then marched into Jerusalem like a king. His men killed the former high priest Ananias. Other rebels killed Menahem. His followers fled back to Masada under his kinsman Eleazar son of Yair. They never returned to Jerusalem.</p>
-        <p>That autumn the rebels routed a Roman legion in the pass at Beth Horon. Rome would come back with a real army.</p>
-      </div>
+    <article class="beat rv" data-plate="11" data-fx="70" data-fy="45" data-fs="1.12" data-yr="6&ndash;66 CE">
+      <p class="lab">The arrangement</p>
+      <p>Rome let the Jews keep their Temple and their Law. Instead of worshiping the emperor, the priests offered a daily sacrifice on his behalf. The great priestly families managed this arrangement and grew rich on it, while the villages carried the taxes and the debt.</p>
     </article>
   </div>
 </section>
 
-<section class="scene" id="war" data-hue="18" data-year="67&ndash;69 CE" data-label="The war" data-pt="jer">
-  <div class="stage" aria-hidden="true">
-    <img class="plate" data-id="21" data-cap="Fighting in the Temple &middot; RP-P-1896-A-19368-2324" src="plates/p21.jpg" alt="" loading="lazy" decoding="async">
-    <img class="plate" data-id="25" data-cap="A sally from Jerusalem &middot; RP-P-1896-A-19368-2328" src="plates/p25.jpg" alt="" loading="lazy" decoding="async">
-    <div class="cap"></div>
-  </div>
-  <div class="beats gut">
-    <article class="beat left" data-plate="21" data-fx="74" data-fy="56" data-fs="1.5">
-      <div class="t">
-        <p class="lab">67&ndash;69</p>
-        <p>Rome sent Vespasian with three legions, the Tenth among them. Josephus held Galilee for a year. You have seen how that ended. By the end of 67 Galilee was Roman again.</p>
-        <p class="big">Jerusalem fought itself.</p>
-        <p>The Zealots seized the Temple. Their allies from Idumaea killed thousands in the city, among them the former high priest Ananus. Two warlords, John of Gischala and Simon bar Giora, took over other parts of the city. Three armies fought one another inside the walls.</p>
-      </div>
-    </article>
-    <article class="beat right" data-plate="25" data-fx="42" data-fy="26" data-fs="1.6">
-      <div class="t">
-        <p>In one of their fights they burned the city&rsquo;s grain stores, enough to last through years of siege. Meanwhile Nero died, and in 69 Vespasian became emperor, as Josephus had said. He left the war to his son Titus.</p>
-      </div>
-    </article>
-  </div>
-</section>
-
-<section class="scene" id="fall" data-hue="42" data-year="70 CE" data-label="The fall of Jerusalem" data-pt="jer">
-  <div class="stage" aria-hidden="true">
-    <img class="plate" data-id="24" data-cap="The siege of Jerusalem &middot; RP-P-1896-A-19368-2327" src="plates/p24.jpg" alt="" loading="lazy" decoding="async">
-    <img class="plate" data-id="28" data-cap="Captured Jews crucified at the siege &middot; RP-P-1896-A-19368-2340" src="plates/p28.jpg" alt="" loading="lazy" decoding="async">
-    <img class="plate" data-id="29" data-cap="A rebel leader emerges from the ruins of the Temple &middot; RP-P-1896-A-19368-2332" src="plates/p29.jpg" alt="" loading="lazy" decoding="async">
-    <div class="cap"></div>
-  </div>
-  <div class="beats gut">
-    <article class="beat left" data-plate="24" data-fx="24" data-fy="42" data-fs="1.45">
-      <div class="t">
-        <p class="lab">Passover, 70</p>
-        <p class="big">Titus.</p>
-        <p>Titus reached Jerusalem at Passover, with the city full of pilgrims, and walled it in. Starvation followed. Rome crucified captives before the walls, hundreds a day. Josephus walked below the walls calling on the defenders to surrender. They threw stones at him.</p>
-      </div>
-    </article>
-    <article class="beat right" data-plate="28" data-fx="16" data-fy="40" data-fs="1.6">
-      <div class="t">
-        <p class="lab">August&ndash;September 70</p>
-        <p>The Temple burned. Josephus says Titus tried to save it. Historians still argue about that. A month later the last of the city fell. Simon bar Giora hid underground until the food ran out, then rose out of the rubble where the Temple had stood, in a white tunic and a purple cloak, and gave himself up. Titus paraded him through Rome in chains and had him executed.</p>
-      </div>
-    </article>
-    <article class="beat statement" data-plate="29" data-fx="80" data-fy="52" data-fs="1.15">
-      <div class="t">
-        <p class="hh"><em>IVDAEA CAPTA.</em></p>
-        <figure class="obj"><img src="assets/coin.jpg" alt="" loading="lazy" decoding="async"><figcaption>&ldquo;Judaea captured.&rdquo; Sestertius of Vespasian, 71 CE: Judaea mourning under a palm, a captive beside her. <span class="cr">Photo: CNG, CC BY-SA 3.0.</span></figcaption></figure>
-      </div>
-    </article>
-  </div>
-</section>
-
-<section class="fort gut" id="fort" data-hue="30" data-year="71&ndash;72 CE" data-label="The last fortresses" data-pt="her">
-  <div class="fort-in">
-    <div class="fort-text">
-      <article class="beat left" data-pt="her" data-yr="71 CE">
-        <div class="t">
-          <p class="lab">71&ndash;72 CE</p>
-          <p class="big">Three fortresses still held.</p>
-          <p><b>Herodium</b>, Herod&rsquo;s hill and tomb south of Bethlehem, surrendered.</p>
-        </div>
-      </article>
-      <article class="beat left" data-pt="mach">
-        <div class="t">
-          <p><b>Machaerus</b>, east of the Dead Sea, held out until the Romans captured a young fighter and set up a cross for him in sight of the walls. The garrison surrendered on condition that they all leave alive, and the Romans kept the terms. The people of the town below were not part of the bargain. The Romans killed 1,700 of their men and enslaved the women and children.</p>
-        </div>
-      </article>
-      <article class="beat left" data-pt="mas" data-yr="72 CE">
-        <div class="t">
-          <p class="lab">That left one</p>
-          <p class="big">Masada.</p>
-        </div>
-      </article>
+<!-- III. FOUR ANSWERS TO ROME -->
+<section class="scene split flip" id="factions" data-hue="156" data-year="First century CE" data-label="Who was who">
+  <div class="stage specstage" aria-hidden="true">
+    <div class="spec" id="spec">
+      <p class="spec-q">How should a Jew live under Rome?</p>
+      <div class="spec-line"><span class="spec-end l">Work with it</span><span class="spec-end r">Refuse it</span><i class="spec-bar"></i><i class="spec-fill" id="specFill"></i></div>
+      <ol class="spec-pts">
+        <li data-sp="0"><b>Sadducees</b><span>manage it</span></li>
+        <li data-sp="1"><b>Pharisees</b><span>endure it</span></li>
+        <li data-sp="2"><b>Essenes</b><span>withdraw from it</span></li>
+        <li data-sp="3"><b>Fourth philosophy</b><span>refuse it</span></li>
+      </ol>
     </div>
-    <div class="fort-map"><svg class="map bigmap" id="bigmap" viewBox="0 0 300 450" role="img" aria-label="Schematic map of Judaea showing Caesarea, Jotapata, Gamala, Jerusalem, Herodium, Machaerus and Masada"></svg></div>
+  </div>
+  <div class="col gut">
+    <header class="opener" data-sp="-1">
+      <p class="num">III</p><h2>Four answers to Rome</h2><p class="lab">Who was who</p>
+    </header>
+    <article class="beat rv" data-sp="-1">
+      <p>Josephus divides the Jews of his day into four schools. They shared one God and one Law, and they disagreed, sometimes violently, about what to do with Rome. Your role sheet places you in one of them, or outside all four.</p>
+    </article>
+    <article class="beat rv" data-sp="0">
+      <p class="lab">Sadducees &middot; manage it</p>
+      <p>The wealthy priestly families who ran the Temple. They kept the peace with Rome and had the most to lose from a revolt.</p>
+    </article>
+    <article class="beat rv" data-sp="1">
+      <p class="lab">Pharisees &middot; endure it</p>
+      <p>Teachers of the Law with a following among ordinary people. They held that the Law could be kept under any ruler. The war split them: some fought and others refused. Josephus was trained among them.</p>
+    </article>
+    <article class="beat rv" data-sp="2">
+      <p class="lab">Essenes &middot; withdraw from it</p>
+      <p>Communities that thought the Temple corrupt and withdrew to the desert to wait for God to end the age. The Romans destroyed their settlement by the Dead Sea in 68.</p>
+    </article>
+    <article class="beat rv" data-sp="3">
+      <p class="lab">The fourth philosophy &middot; refuse it</p>
+      <p>The followers of Judas the Galilean, leader of the tax revolt of 6 CE, for whom paying tribute to Rome was slavery, since God alone is master. Josephus blames them for everything that followed. Their heirs are the men of Masada.</p>
+    </article>
   </div>
 </section>
 
-<section class="scene" id="masada" data-hue="248" data-year="66 CE" data-label="Masada" data-pt="mas">
-  <div class="stage" aria-hidden="true" style="--plate-blend: normal">
+<!-- IV. SICARII AND ZEALOTS -->
+<section class="scene split" id="jerusalem" data-hue="18" data-year="66 CE" data-label="The revolt">
+  <div class="stage mapstage" aria-hidden="true">
+    <svg class="map sz" id="szmap" viewBox="0 0 300 450"></svg>
+    <div class="sz-yr" id="szYr">66</div>
+  </div>
+  <div class="col gut">
+    <header class="opener" data-sz="-1">
+      <p class="num">IV</p><h2>The revolt</h2><p class="lab">Jerusalem and Masada, 66 to 70 CE</p>
+    </header>
+    <article class="beat rv" data-sz="-1" data-yr="66 CE">
+      <p class="lab">66 CE</p>
+      <p>In the spring of 66 the governor, Gessius Florus, took seventeen talents from the Temple treasury. When crowds in Jerusalem mocked him for it, he sent his soldiers into the market, and Josephus says thousands died. That summer the priests stopped the daily sacrifice for the emperor, which Rome could only read as a declaration of war.</p>
+    </article>
+    <article class="beat sc rv" data-sz="-1" data-entry="1">
+      <div class="scard">
+        <p class="k">On the Scroll <span>first of six</span></p>
+        <h3>The cause of the rebellion</h3>
+        <ol class="opts"><li>Rome</li><li>The Sicarii</li><li>The priestly elite</li><li>God alone</li></ol>
+      </div>
+    </article>
+    <article class="beat rv" data-sz="0" data-yr="66 CE">
+      <p class="lab">The Sicarii</p>
+      <p>The heirs of Judas the Galilean were called Sicarii, from the Latin word for a short dagger. For years they had killed Jews they saw as Rome&rsquo;s collaborators, slipping a blade into a victim in the festival crowds and melting away. When the revolt began, their leader Menahem armed his men from Herod&rsquo;s stores at Masada and entered Jerusalem.</p>
+    </article>
+    <article class="beat rv" data-sz="1" data-yr="66 CE">
+      <p class="lab">Thrown out</p>
+      <p>Within weeks other rebels killed Menahem and drove his followers out of the city. They went back to Masada under his kinsman Eleazar son of Yair, and they stayed there for the rest of the war. The Sicarii were not in Jerusalem when it fell.</p>
+    </article>
+    <article class="beat rv" data-sz="2" data-yr="67&ndash;69 CE">
+      <p class="lab">The Zealots</p>
+      <p>The Zealots were a different group: priests of lower rank who seized the Temple during the war. Galilee fell in 67, and its fighters fled south to Jerusalem, where the rebel factions fought one another for control of the city. In that fighting they burned the grain stored against a siege.</p>
+    </article>
+    <article class="beat rv" data-sz="3" data-yr="70 CE">
+      <p class="lab">70 CE</p>
+      <p>Vespasian&rsquo;s son Titus reached Jerusalem at Passover in 70, when the city was full of pilgrims, and walled it in. With the grain gone, the city starved. In August the Temple burned. One Pharisee teacher, Yohanan ben Zakkai, had already left the city, and the Romans let him open a school at Yavneh, near the coast.</p>
+    </article>
+    <article class="beat rv" data-sz="3">
+      <p>Many textbooks call every rebel a Zealot, including the defenders of Masada. Josephus does not, and neither does this game.</p>
+    </article>
+  </div>
+</section>
+
+<!-- V. THE LAST FORTRESSES -->
+<section class="scene split flip" id="fort" data-hue="30" data-year="71&ndash;72 CE" data-label="The last fortresses">
+  <div class="stage mapstage">
+    <svg class="map" id="bigmap" viewBox="0 0 300 450" role="img" aria-label="Schematic map of Judaea showing Jotapata, Jerusalem, Herodium, Machaerus, Ein Gedi and Masada."></svg>
+  </div>
+  <div class="col gut">
+    <header class="opener act" data-pt="jer">
+      <p class="num">V</p><h2>The last fortresses</h2><p class="lab">71 to 72 CE</p>
+    </header>
+    <article class="beat rv" data-pt="her" data-yr="71 CE">
+      <p>With Jerusalem gone, three of Herod&rsquo;s fortresses still held out in the desert. Herodium fell first.</p>
+    </article>
+    <article class="beat rv" data-pt="mach" data-yr="72 CE">
+      <p class="lab">Machaerus</p>
+      <p>At Machaerus, across the Dead Sea, the Romans captured a young fighter and prepared to crucify him in sight of the walls. To save him, the garrison surrendered on condition that they could leave alive, and the Romans kept their word. The town below was not part of the bargain: the Romans killed its men and enslaved the women and children.</p>
+    </article>
+    <article class="beat sc rv" data-pt="mach" data-entry="2">
+      <div class="scard">
+        <p class="k">On the Scroll <span>second of six</span></p>
+        <h3>As the Roman forces advanced</h3>
+        <div class="blank"></div>
+        <p class="n">The longest line, covering Jerusalem and Machaerus. Many witnesses want their part of it written, and their versions do not all agree.</p>
+      </div>
+    </article>
+    <article class="beat rv" data-pt="mas">
+      <p>That left Masada.</p>
+    </article>
+  </div>
+</section>
+
+<!-- VI. MASADA -->
+<section class="scene band" id="masada" data-hue="248" data-year="66&ndash;73 CE" data-label="Masada">
+  <div class="stage" aria-hidden="true">
     <canvas id="mas"></canvas>
-    <div class="cap" id="masCap">Drawn for this guide. Luyken made no plate of Masada.</div>
+    <div class="cap">Drawn for this guide. Luyken made no plate of Masada.</div>
   </div>
-  <div class="beats gut">
-    <article class="beat statement" data-mp="0" data-pt="mas">
-      <div class="t"><p class="lab">66&ndash;73 CE</p><p class="hh">Herod&rsquo;s rock.</p></div>
+  <div class="col gut">
+    <header class="opener" data-mp="0">
+      <p class="num">VI</p><h2>Masada</h2><p class="lab">66 to 73 CE</p>
+    </header>
+    <article class="beat fig rv" data-mp="0">
+      <div class="tx">
+      <p>Masada rises about four hundred meters above the Dead Sea, with cliffs on every side. Herod had built palaces, storerooms and cisterns on the summit, and the Sicarii found his stores still full.</p>
+      <p>They held the fortress for six years under Eleazar son of Yair. By the end there were women and children there as well as fighters, and they lived off the country below.</p>
+      </div>
+      <figure class="ins"><img src="assets/masada_aerial.jpg" alt="Masada seen from the air: a flat-topped mountain standing apart from the cliffs, the desert falling away to the Dead Sea." loading="lazy" width="1400" height="930"><figcaption>Masada from the air. Photo: Godot13, CC BY-SA 4.0.</figcaption></figure>
     </article>
-    <article class="beat left" data-mp="0">
-      <div class="t">
-        <figure class="obj"><img src="assets/masada_aerial.jpg" alt="" loading="lazy" decoding="async"><figcaption>Masada from the air. <span class="cr">Photo: Godot13, CC BY-SA 4.0.</span></figcaption></figure>
-        <p>Masada rises about four hundred meters above the Dead Sea, with cliffs on every side. Herod gave it palaces, storehouses, rock-cut cisterns and a wall around the summit. The Sicarii found his stores still full. Under Eleazar son of Yair they held the rock for the rest of the war and lived off the country below it. Josephus says that by the end there were 960 people there, men, women and children.</p>
+    <article class="beat rv" data-mp="0.04" data-yr="Passover 68">
+      <p class="lab">Ein Gedi, Passover 68</p>
+      <p>At Passover in 68, the Sicarii came down from Masada by night and raided Ein Gedi, a village on the shore a day&rsquo;s walk to the north. They drove off the men who could fight, killed more than seven hundred women and children, and carried the village&rsquo;s stores back up the mountain.</p>
+      <p class="src">Jewish War 4.402&ndash;405</p>
+    </article>
+    <article class="beat sc rv" data-mp="0.04" data-entry="3">
+      <div class="scard">
+        <p class="k">On the Scroll <span>third of six</span></p>
+        <h3>At Ein Gedi</h3>
+        <div class="blank"></div>
+        <p class="n">Survivors of the village will be in the tent, and so will people who knew the men who raided it.</p>
       </div>
     </article>
-    <article class="beat right" data-mp="0.32" data-yr="72 CE">
-      <div class="t">
-        <p class="lab">72 CE</p>
-        <figure class="obj"><img src="assets/camp_f.jpg" alt="" loading="lazy" decoding="async"><figcaption>Roman Camp F and the siege wall, still visible today. <span class="cr">Photo: Oren Rozen, CC BY-SA 3.0.</span></figcaption></figure>
-        <p>The governor Flavius Silva came with the Tenth Legion. He walled in the whole mountain and built eight camps along the wall.</p>
+    <article class="beat fig rv" data-mp="0.32" data-yr="72 CE">
+      <div class="tx">
+      <p class="lab">72 CE</p>
+      <p>In 72 the new governor of Judaea, Flavius Silva, arrived with the Tenth Legion. He ringed the mountain with a wall and eight camps, and Jewish prisoners carried the army&rsquo;s food and water across the desert.</p>
+      </div>
+      <figure class="ins"><img src="assets/camp_f.jpg" alt="The stone outline of a square Roman camp on the desert floor, seen from the summit of Masada." loading="lazy" width="1280" height="853"><figcaption>One of Silva&rsquo;s camps and his siege wall, still visible from the summit. Photo: Oren Rozen, CC BY-SA 3.0.</figcaption></figure>
+    </article>
+    <article class="beat rv" data-mp="0.66">
+      <p class="lab">The ramp</p>
+      <p>On the western side a spur of rock reached partway up the cliff. On it, Josephus says, the Romans built a ramp two hundred cubits high, about ninety meters, and rolled up an iron-plated tower with a ram that broke the wall. How much of the ramp they built and how much was natural rock is still argued over.</p>
+    </article>
+    <article class="beat sc rv" data-mp="0.78" data-entry="4">
+      <div class="scard">
+        <p class="k">On the Scroll <span>fourth of six</span></p>
+        <h3>During the Roman siege</h3>
+        <div class="blank"></div>
+        <p class="n">Rome wants its work on the record. Others will argue over who did the work and how large it was.</p>
       </div>
     </article>
-    <article class="beat left" data-mp="0.62">
-      <div class="t">
-        <p>On a rocky spur against the western face, Josephus says, the Romans raised a ramp two hundred cubits high, about ninety meters. They rolled up an iron-plated siege tower, and a ram broke the wall. A later tradition says Jewish prisoners were made to build the ramp. Josephus does not say.</p>
-      </div>
+    <article class="beat rv" data-mp="0.84" data-yr="Spring 73">
+      <p class="lab">Spring 73</p>
+      <p>Behind the breach the defenders had built a second wall of timber and earth. The Romans set it on fire and went back to camp to wait for morning.</p>
     </article>
-    <article class="beat right" data-mp="0.82" data-yr="73 CE">
-      <div class="t">
-        <p class="lab">Spring 73</p>
-        <p>The defenders had built a second wall of timber and earth. The Romans set it on fire. The wind blew the flames back at them, then turned and burned the wall down. The Romans went back to camp. They would go in at first light.</p>
-      </div>
+    <article class="beat rv" data-mp="0.9" data-yr="That night">
+      <p class="lab">That night</p>
+      <p>Josephus says Eleazar spoke twice. First he reminded the men of their oath to serve no master but God, and told them death was better than slavery. When some of them wept and held back, he spoke again, at length, about the soul and its freedom.</p>
+      <blockquote>&ldquo;Since we long ago, my generous friends, resolved never to be servants to the Romans, nor to any other than to God himself, who alone is the true and just Lord of mankind, the time is now come that obliges us to make that resolution true in practice.&rdquo;</blockquote>
+      <p class="src">Eleazar&rsquo;s first speech as Josephus gives it. Jewish War 7.8.6, translated by William Whiston.</p>
     </article>
-    <article class="beat left" data-mp="0.9">
-      <div class="t">
-        <p class="lab">That night</p>
-        <p>Eleazar told the men that in the morning they would be slaves, and that they could still choose to die free. Not all of them agreed. He spoke again, at length, and this time they did not refuse.</p>
-        <p>Each man killed his own wife and children. They burned their possessions but left the food, so the Romans would know they had not starved. Ten men chosen by lot killed the rest. One of the ten killed the other nine, set fire to the palace, and killed himself.</p>
-      </div>
+    <article class="beat rv" data-mp="0.93">
+      <p>The men killed their own wives and children. Ten chosen by lot killed the rest; one of the ten killed the other nine, set fire to the palace, and killed himself. They left the food untouched, to show they had not been starved out.</p>
     </article>
-    <article class="beat statement" data-mp="1" data-yr="Dawn">
-      <div class="t">
-        <p class="hh"><em>960.</em></p>
-        <p>The Romans came over the wall at dawn, armed for a fight, and found no one.</p>
-      </div>
+    <article class="beat rv" data-mp="1" data-yr="Dawn">
+      <div class="marks many" data-n="960" data-keep="7" role="img" aria-label="Nine hundred and sixty marks, of which seven remain."></div>
+      <p>Josephus counts 960 dead. When the Romans came over the wall at dawn, there was no one left to fight.</p>
     </article>
-    <article class="beat right" data-mp="1">
-      <div class="t">
-        <figure class="obj sm"><img src="assets/cistern.jpg" alt="" loading="lazy" decoding="async"><figcaption>A rock-cut cistern at Masada. <span class="cr">Photo: Oren Rozen, CC BY-SA 3.0.</span></figcaption></figure>
-        <p>Then two women came out of the underground water channels where they had hidden with five children. One of them, a relative of Eleazar, told the Romans what had happened. At first they did not believe her.</p>
-        <p class="src">Everything Josephus wrote about that night came, in the end, from those women. No one else who was there left a word.</p>
+    <article class="beat fig rv narrow" data-mp="1">
+      <div class="tx">
+      <p>Two women and five children had hidden in the cisterns. One of the women, a relative of Eleazar, told the Romans what had happened, and at first they did not believe her. Josephus&rsquo;s account of that night depends on her.</p>
+      </div>
+      <figure class="ins tall"><img src="assets/cistern.jpg" alt="Steps descending into a large cistern cut into the rock." loading="lazy" width="933" height="1400"><figcaption>A rock-cut cistern at Masada. Photo: Oren Rozen, CC BY-SA 3.0.</figcaption></figure>
+    </article>
+    <article class="beat sc rv" data-mp="1" data-entry="5">
+      <div class="scard">
+        <p class="k">On the Scroll <span>fifth of six</span></p>
+        <h3>When the end came</h3>
+        <div class="blank"></div>
+        <p class="n">The speeches, the deaths, and who told the story. Many witnesses have a claim on this line, and their claims do not all agree.</p>
       </div>
     </article>
   </div>
 </section>
 
-<section class="gamewrap gut" id="game" data-hue="34" data-year="Autumn 73" data-label="The hearing">
-  <div class="game">
-    <div class="body">
-      <h2>Now you write it.</h2>
-      <p>Josephus was not at Masada. By 73 he was in Rome. He never says how he learned what happened on the rock.</p>
-      <p>In this game, the witnesses come to him. It is autumn 73, in the tent of the governor, Flavius Silva. Six years ago Josephus walked out of a cave where forty men had drawn lots. Now he must write about 960 people who drew lots and did not walk out. What he writes will be the only account that survives.</p>
-      <p>The witnesses in the tent were on the rock, below it, around it, or in Jerusalem. Some of them know things this introduction did not tell you.</p>
-      <div class="roles">
-        <div><h3>Silva owns the tent.</h3><p>He decides who speaks, can silence anyone, and can refuse the whole account.</p></div>
-        <div><h3>Josephus owns the page.</h3><p>Winning the room is worth nothing if his sentence does not say your thing.</p></div>
-      </div>
-      <p>In front of Josephus is the <strong>Scroll</strong>: three questions with lettered answers and five lines he writes in his own words. Your role sheet names three things you want on it. That is all you are scored on, and nobody else will look after them for you.</p>
-      <p><strong>First, testimony</strong>, by where you were when it happened. <strong>Then the argument</strong>, over the entries Josephus cannot decide alone. At the end he reads the Scroll aloud and everyone votes. <strong>Approve</strong> if all three of your things are on the page, <strong>Accept</strong> if two are, <strong>Reject</strong> if one or none. Whether your point is really in his sentence is your judgment, not his.</p>
-      <div class="note">
-        <b>A NOTE BEFORE WE START</b>
-        <p>This story contains mass suicide, parents killing their children, the killing of civilians, crucifixion, and slavery. Some of you will argue positions you find repellent. Making a case is not holding it.</p>
-        <p>If you need to step out, say &ldquo;I need a moment&rdquo; and go. No explanation is needed. Your character goes quiet and the game keeps running.</p>
+<!-- VII. THE HEARING -->
+<section class="wide gut" id="tent" data-hue="34" data-year="Autumn 73" data-label="The hearing">
+  <div class="wrap">
+    <div class="lead">
+      <p class="lab">VII &middot; Autumn 73 CE</p>
+      <h2 class="rv">The hearing</h2>
+      <p>Josephus was not at Masada, and he never says how he learned what happened there. In this game the witnesses come to him in the autumn of 73, in the tent of the governor Flavius Silva at the foot of the mountain, while he writes the last part of his history.</p>
+      <p>Six years earlier he walked out of a cave where forty men had drawn lots. Now he has to write about 960 people who did the same and did not walk out.</p>
+    </div>
+
+    <div class="blk">
+      <p class="sub">The last entry</p>
+      <div class="scard act rv" data-entry="6" style="max-width:46rem">
+        <p class="k">On the Scroll <span>last of six</span></p>
+        <h3>How should Masada be remembered?</h3>
+        <p class="n" style="margin-bottom:-.3rem">They should be:</p>
+        <ol class="opts long">
+          <li><span><b>Remembered as heroes,</b> who chose to die free rather than live under a foreign master.</span></li>
+          <li><span><b>Remembered as martyrs,</b> who died for God rather than submit.</span></li>
+          <li><span><b>Remembered as wrongdoers,</b> who shed the blood of their own people and broke the Law.</span></li>
+          <li><span><b>Forgotten,</b> and left as only a side note in the story of this war.</span></li>
+        </ol>
       </div>
     </div>
-    <aside class="scrollcard" aria-label="The Scroll, schematic">
-      <div class="sc">
-        <h3>The Scroll</h3>
-        <ol>
-          <li><div class="q">The cause of the rebellion</div><div class="lt"><span>Rome</span><span>The Sicarii</span><span>The priestly elite</span><span>God alone</span></div></li>
-          <li><div class="q">At Jerusalem</div><div class="ln"></div></li>
-          <li><div class="q">At Machaerus</div><div class="ln"></div></li>
-          <li><div class="q">The leaders of Masada were</div><div class="lt"><span>Heroes</span><span>Martyrs</span><span>Criminals</span><span>Heretics</span><span>Fools</span></div></li>
-          <li><div class="q">At Ein Gedi</div><div class="ln"></div></li>
-          <li><div class="q">During the Roman siege</div><div class="ln"></div></li>
-          <li><div class="q">When the end came</div><div class="ln"></div></li>
-          <li><div class="q">The account closes on</div><div class="lt"><span>Triumph</span><span>Shame</span><span>Silence</span><span>Sorrow</span></div></li>
-        </ol>
-        <p class="cp">Schematic, not the printed sheet.</p>
+
+    <div class="blk where">
+      <p class="sub">Where were you when it happened?</p>
+      <svg viewBox="0 0 1000 250" role="img" aria-label="A profile of Masada with four places marked: on the mountain, below it, around it, and Jerusalem to the north.">
+        <g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M0 206 L330 202 L372 192 L432 110 L446 84 L640 82 L650 140 L646 196 L672 214 L730 218"/>
+          <path d="M452 84v-12h30v12M540 84v-16h44v16M600 84v-9h18v9" stroke-width="1.5"/>
+          <path d="M60 204v-14h22v14M104 203v-14h22v14M148 203v-14h22v14M192 202v-14h22v14M236 202v-14h22v14" stroke-width="1.5"/>
+          <path d="M684 216v-9l7-6 7 6v9M706 217v-8l6-5 6 5v8" stroke-width="1.5"/>
+          <path d="M730 218 H1000 M748 228h40M810 232h60M900 228h50M770 240h70" stroke-width="1.2" opacity=".6"/>
+          <path d="M800 218 L836 190 L880 182 L912 164 L950 190 L1000 180" opacity=".7"/>
+          <path d="M902 164v-10h20v10" stroke-width="1.5" opacity=".7"/>
+          <path d="M150 70 L60 34 M60 34l14 0M60 34l6 12" stroke-width="1.5"/>
+        </g>
+        <text x="543" y="56" text-anchor="middle" font-size="15">IN MASADA</text>
+        <text x="160" y="236" text-anchor="middle" font-size="15">BELOW IT</text>
+        <text x="850" y="140" text-anchor="middle" font-size="15">AROUND IT</text>
+        <text x="160" y="76" font-size="15">IN JERUSALEM</text>
+      </svg>
+      <div class="four">
+        <div class="cell rv"><h3>In Masada</h3><p>People who lived inside the fortress and came out of it alive.</p></div>
+        <div class="cell rv"><h3>Below it</h3><p>The governor, his officers, and the Jewish prisoners who worked on the siege.</p></div>
+        <div class="cell rv"><h3>Around it</h3><p>People from the villages on the Dead Sea shore, from Machaerus, and from the desert.</p></div>
+        <div class="cell rv"><h3>In Jerusalem</h3><p>Pharisees, priests and rebels who saw the war in the capital.</p></div>
       </div>
-    </aside>
+      <p style="max-width:40rem">These groups set the order of testimony. They are not teams.</p>
+    </div>
+
+    <div class="blk">
+      <p class="sub">Two men run the room</p>
+      <div class="two">
+        <div class="cell rv"><h3>Silva owns the tent.</h3><p>He decides who speaks and can silence anyone. If the siege line does not satisfy Rome, he can refuse the whole account, and he will not tell you in advance exactly what Rome needs.</p></div>
+        <div class="cell rv"><h3>Josephus owns the page.</h3><p>Winning an argument is worth nothing unless his sentence says your point.</p></div>
+      </div>
+    </div>
+
+    <div class="blk">
+      <p class="sub">How the hour runs</p>
+      <div class="three">
+        <div class="cell rv"><p class="n">1</p><h3>Testimony</h3><p>Silva opens with Rome&rsquo;s account of the siege, then calls the four groups. Say who you are, where you were, what happened to you, and what you want written. Nobody answers anybody yet.</p></div>
+        <div class="cell rv"><p class="n">2</p><h3>Four debates</h3><p>In the order things happened, with Josephus writing each entry in front of the room.</p></div>
+        <div class="cell rv"><p class="n">3</p><h3>The reading</h3><p>Josephus may take one straw poll on one entry of his choosing. Then he reads the Scroll aloud and everyone votes.</p></div>
+      </div>
+    </div>
+
+    <div class="blk votes">
+      <p class="sub">One thing written, one thing kept out</p>
+      <p style="max-width:40rem">Your role sheet gives you one thing to get written and one to keep out, and marks the one you cannot lose. A line has no fixed size, but the witnesses want things that cannot all be true at once, and a sentence that tries to say both satisfies no one. Whether your point is really in his sentence is for you to judge.</p>
+      <div class="three">
+        <div class="cell rv"><b>Approve</b><p>You got both.</p></div>
+        <div class="cell rv"><b>Accept</b><p>You kept the one you could not lose.</p></div>
+        <div class="cell rv"><b>Reject</b><p>You lost it.</p></div>
+      </div>
+    </div>
+
+    <div class="blk">
+      <p class="sub">What you do not know</p>
+      <p style="max-width:40rem">Your sheet has gaps on purpose. Nobody in the tent knows the whole story, Josephus included. When you hear something new, decide what your character makes of it and say so.</p>
+    </div>
+
+    <div class="pick rv" data-key="masada-word-before" data-said="Your answer: {w}. Write it down, because you will be asked again when the game is over.">
+      <p class="sub">Before you are handed a role, answer it for yourself.</p>
+      <p>This one is yours, not your character&rsquo;s. Knowing only what this page has told you, how should Masada be remembered?</p>
+      <div class="words"><button type="button" data-w="remembered as heroes">Remembered as heroes</button><button type="button" data-w="remembered as martyrs">Remembered as martyrs</button><button type="button" data-w="remembered as wrongdoers">Remembered as wrongdoers</button><button type="button" data-w="forgotten">Forgotten</button></div>
+      <p class="said" aria-live="polite"></p>
+    </div>
   </div>
 </section>
 </main>
 
+
 <footer class="credits gut">
-  <div class="credits-in">
+  <div>
     <details>
       <summary>Plates, photographs and credits</summary>
-      <p style="margin-top:1rem">Engravings by Jan Luyken (1649&ndash;1712) for <i>Flavius Josephus, Alle de Werken</i> (Amsterdam, 1704), Rijksmuseum, Amsterdam, Public Domain Mark; shown in grayscale. Photographs from Wikimedia Commons under the licenses named. The Masada drawing was made for this guide. Text follows Josephus, <i>Jewish War</i>, <i>Antiquities</i> and <i>Life</i>, and the Instructor&rsquo;s Manual.</p>
-      <ol id="credList"></ol>
-      <ol class="photocred">
-        <li>Vespasian, cast, Statens Museum for Kunst &middot; CC0 &middot; <a href="https://commons.wikimedia.org/wiki/File:Vespasian_Bust.jpg">Commons</a></li>
-        <li><i>The Jewish War</i>, Cologne, Dombibliothek Ms. 163 &middot; public domain &middot; <a href="https://commons.wikimedia.org/wiki/File:Flavius_Josephus,_The_Jewish_War,_Cologne,_Ms._163.jpg">Commons</a></li>
-        <li>Model of Jerusalem &middot; M.t.lifshits &middot; <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a> &middot; <a href="https://commons.wikimedia.org/wiki/File:Model_of_Jerusalem_in_the_Late_Second_Temple_Period.JPG">Commons</a></li>
-        <li>Iudaea Capta sestertius &middot; Classical Numismatic Group &middot; <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a> &middot; <a href="https://commons.wikimedia.org/wiki/File:Sestertius_-_Vespasiano_-_Iudaea_Capta-RIC_0424.jpg">Commons</a></li>
+      <p>Engravings by Jan Luyken (1649&ndash;1712) for <i>Flavius Josephus, Alle de Werken</i> (Amsterdam, 1704), Rijksmuseum, Amsterdam, Public Domain Mark; shown in grayscale. Photographs from Wikimedia Commons under the licenses named. The Masada drawing was made for this guide. The text follows Josephus, <i>Jewish War</i>, <i>Antiquities</i> and <i>Life</i>, and the Instructor&rsquo;s Manual.</p>
+      <ol>
         <li>Masada from the air &middot; Godot13 &middot; <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> &middot; <a href="https://commons.wikimedia.org/wiki/File:Aerial_view_of_Masada_(Israel)_02.jpg">Commons</a></li>
         <li>Masada, Camp F &middot; Oren Rozen &middot; <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a> &middot; <a href="https://commons.wikimedia.org/wiki/File:Masada_051013_Camp_F_01.jpg">Commons</a></li>
         <li>Masada, cistern &middot; Oren Rozen &middot; <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a> &middot; <a href="https://commons.wikimedia.org/wiki/File:Masada_051013_Cistern_01.jpg">Commons</a></li>
@@ -674,119 +687,134 @@ main { overflow-x: clip; }
   </div>
 </footer>
 
-
-
-
 <script>
 (function () {
   var root = document.documentElement;
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var wide = window.matchMedia && matchMedia('(min-width: 900px)').matches;
   var $ = function (s, c) { return (c || document).querySelector(s); };
   var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
-  var railYr = $('#railYr'), railPl = $('#railPl'), railBar = $('#railBar'), mini = $('#mini');
+  var railYr = $('#railYr'), railPl = $('#railPl'), railBar = $('#railBar');
+  function rnd(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
 
-  /* ---- scroll progress ---- */
+  /* progress */
   var tick = false;
   function onScroll() {
     if (tick) return; tick = true;
     requestAnimationFrame(function () {
       tick = false;
-      var max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      railBar.style.width = Math.min(100, (window.scrollY / max) * 100) + '%';
-      if (window.__masadaScroll) window.__masadaScroll();
+      var max = Math.max(1, root.scrollHeight - window.innerHeight);
+      if (railBar) railBar.style.width = Math.min(100, (window.scrollY / max) * 100) + '%';
     });
   }
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', onScroll);
 
-  /* ---- section hue, year and place ---- */
-  var sections = $$('[data-hue]');
+  /* chapter hue, year and label */
   var secIO = new IntersectionObserver(function (es) {
     es.forEach(function (e) {
       if (!e.isIntersecting) return;
       var s = e.target;
       root.style.setProperty('--hue', s.getAttribute('data-hue'));
-      railYr.textContent = s.getAttribute('data-year') || '';
-      railPl.textContent = s.getAttribute('data-label') || '';
-      var pt = s.getAttribute('data-pt');
-      if (pt && window.__setPoint) window.__setPoint(pt);
-      if (window.__miniShow) window.__miniShow({ cave: 1, caesar: 1, herod: 1, rome: 1, straw: 1, war: 1, fall: 1 }[s.id] === 1);
+      if (railYr && s.hasAttribute('data-year')) railYr.textContent = s.getAttribute('data-year');
+      if (railPl && s.hasAttribute('data-label')) railPl.textContent = s.getAttribute('data-label');
     });
-  }, { rootMargin: '-48% 0px -48% 0px' });
-  sections.forEach(function (s) { secIO.observe(s); });
+  }, { rootMargin: '-49% 0px -49% 0px' });
+  $$('[data-hue]').forEach(function (s) { secIO.observe(s); });
 
-  /* ---- plates: each beat points the "camera" at part of an engraving ---- */
+  /* the pinned image: each beat names an image and where to look */
   function showPlate(scene, beat) {
-    var stage = $('.stage', scene); if (!stage) return;
-    var id = beat.getAttribute('data-plate'); if (!id) return;
+    var stage = $('.stage', scene), id = beat.getAttribute('data-plate');
+    if (!stage || !id) return;
     var cur = null;
-    $$('.plate', stage).forEach(function (p) {
-      if (p.getAttribute('data-id') === id) cur = p; else p.classList.remove('on');
-    });
+    $$('.plate', stage).forEach(function (p) { if (p.getAttribute('data-id') === id) cur = p; else p.classList.remove('on'); });
     if (!cur) return;
-    var fx = beat.getAttribute('data-fx') || 50, fy = beat.getAttribute('data-fy') || 50, fs = beat.getAttribute('data-fs') || 1.1;
-    cur.style.transformOrigin = fx + '% ' + fy + '%';
-    cur.style.transform = 'scale(' + fs + ')';
+    cur.style.objectPosition = (beat.getAttribute('data-fx') || 50) + '% ' + (beat.getAttribute('data-fy') || 50) + '%';
+    cur.style.transform = 'scale(' + (beat.getAttribute('data-fs') || 1) + ')';
     cur.classList.add('on');
     var cap = $('.cap', stage);
-    if (cap) cap.innerHTML = 'Jan Luyken, 1704 &middot; ' + cur.getAttribute('data-cap');
+    if (cap) cap.innerHTML = (cur.classList.contains('own') ? '' : 'Jan Luyken, 1704 &middot; ') + cur.getAttribute('data-cap');
   }
-  $$('.scene').forEach(function (scene) {
-    var first = $('.beat[data-plate]', scene);
-    if (first) showPlate(scene, first);
+  $$('.scene').forEach(function (scene) { var f = $('[data-plate]', scene); if (f) showPlate(scene, f); });
+
+  /* the Scroll tracker in the rail */
+  function light(n, now) {
+    $$('.trk li').forEach(function (li) {
+      if (li.getAttribute('data-e') === n) li.classList.add('lit');
+      li.classList.toggle('now', !!now && li.getAttribute('data-e') === n);
+    });
+  }
+
+  function activate(b) {
+    var scene = b.closest('.scene');
+    if (scene) showPlate(scene, b);
+    var yr = b.getAttribute('data-yr'); if (yr && railYr) railYr.textContent = yr;
+    var pt = b.getAttribute('data-pt'); if (pt && window.__setPoint) window.__setPoint(pt);
+    var mp = b.getAttribute('data-mp'); if (mp !== null && window.__setMasada) window.__setMasada(parseFloat(mp));
+    var en = b.getAttribute('data-entry'); light(en || '', !!en);
+    var sp = b.getAttribute('data-sp'); if (sp !== null && window.__setSpec) window.__setSpec(+sp);
+    var sz = b.getAttribute('data-sz'); if (sz !== null && window.__setSZ) window.__setSZ(+sz);
+  }
+  function mk(margin) {
+    return new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) activate(e.target); }); }, { rootMargin: margin });
+  }
+  var actMid = mk('-47% 0px -47% 0px'), actLow = mk('-64% 0px -30% 0px');
+  $$('.beat, .opener, .inter, .act').forEach(function (b) {
+    var scene = b.closest('.scene');
+    var mid = !scene || (wide && scene.classList.contains('split'));
+    (mid ? actMid : actLow).observe(b);
   });
 
-  /* ---- beats: entrance, active plate, rail year, map point ---- */
+  /* the spectrum */
+  var specFill = $('#specFill'), specPos = [12, 37, 63, 88];
+  window.__setSpec = function (n) {
+    $$('.spec-pts li').forEach(function (li, i) { li.classList.toggle('on', i <= n); li.classList.toggle('now', i === n); });
+    if (specFill) specFill.style.width = n < 0 ? '0' : 'calc(' + specPos[n] + '% - 6%)';
+  };
+
+  /* reveal on entry */
   var inIO = new IntersectionObserver(function (es) {
     es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); inIO.unobserve(e.target); } });
-  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.05 });
-  var actIO = new IntersectionObserver(function (es) {
-    es.forEach(function (e) {
-      if (!e.isIntersecting) return;
-      var b = e.target, scene = b.closest('.scene');
-      if (scene) showPlate(scene, b);
-      var yr = b.getAttribute('data-yr'); if (yr) railYr.textContent = yr;
-      var pt = b.getAttribute('data-pt'); if (pt && window.__setPoint) window.__setPoint(pt);
-      var mp = b.getAttribute('data-mp'); if (mp !== null && window.__setMasada) window.__setMasada(parseFloat(mp));
-    });
-  }, { rootMargin: '-42% 0px -42% 0px' });
-  $$('.beat').forEach(function (b) { inIO.observe(b); actIO.observe(b); });
+  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
+  $$('.rv').forEach(function (n) { inIO.observe(n); });
 
-  /* ---- factions: three arrive, then the fourth ---- */
-  ['#fcards', '#fcards2'].forEach(function (sel) {
-    var box = $(sel); if (!box) return;
-    var fio = new IntersectionObserver(function (es) {
-      es.forEach(function (e) {
-        if (!e.isIntersecting) return;
-        $$('.fc', box).forEach(function (c, i) {
-          setTimeout(function () { c.classList.add('in'); }, reduce ? 0 : (i < 3 ? i * 450 : 1700));
-        });
-        fio.disconnect();
-      });
-    }, { threshold: 0.25 });
-    fio.observe(box);
-  });
-  ['#cmd', '.scrollcard'].forEach(function (sel) {
-    var el = $(sel); if (!el) return;
+  /* tally marks: n strokes, of which a few stay */
+  $$('.marks').forEach(function (box, bi) {
+    var n = +box.getAttribute('data-n'), keep = +box.getAttribute('data-keep'), r = rnd(11 + bi * 7), kept = {}, i;
+    while (Object.keys(kept).length < keep) kept[Math.floor(r() * n)] = 1;
+    var span = n > 100 ? 3.2 : 2.6, frag = document.createDocumentFragment();
+    for (i = 0; i < n; i++) {
+      var m = document.createElement('i');
+      m.style.setProperty('--r', ((r() - .5) * 14).toFixed(1) + 'deg');
+      m.style.setProperty('--d', (reduce ? 0 : (.3 + r() * span)).toFixed(2) + 's');
+      if (kept[i]) m.className = 'keep';
+      frag.appendChild(m);
+    }
+    box.appendChild(frag);
     var o = new IntersectionObserver(function (es) {
-      es.forEach(function (e) { if (e.isIntersecting) { el.classList.add('in'); o.disconnect(); } });
-    }, { threshold: 0.15 });
-    o.observe(el);
+      es.forEach(function (e) { if (e.isIntersecting) { box.classList.add('run'); o.disconnect(); } });
+    }, { threshold: 0.6 });
+    o.observe(box);
   });
 
-  /* ---- credits ---- */
-  var cl = $('#credList');
-  if (cl) {
-    var seen = {};
-    $$('img.plate').forEach(function (p) {
-      var c = p.getAttribute('data-cap'); if (!c || seen[c]) return; seen[c] = 1;
-      var li = document.createElement('li'); li.innerHTML = c; cl.appendChild(li);
+  /* choose a word */
+  $$('.pick').forEach(function (box) {
+    var key = box.getAttribute('data-key'), said = $('.said', box), tpl = box.getAttribute('data-said') || '';
+    var prior = box.getAttribute('data-prior'), was = prior ? store(prior) : null;
+    function set(w, quiet) {
+      $$('button', box).forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-w') === w ? 'true' : 'false'); });
+      if (said && !quiet) said.textContent = tpl.replace('{w}', w) + (was && was !== w ? ' Before the game you said: ' + was + '.' : (was && was === w ? ' You gave the same answer before the game.' : ''));
+    }
+    if (said && was) said.textContent = 'Before the game you said: ' + was + '.';
+    var mine = store(key); if (mine) set(mine);
+    $$('button', box).forEach(function (b) {
+      b.addEventListener('click', function () { var w = b.getAttribute('data-w'); store(key, w); set(w); });
     });
-    var t = document.createElement('li'); t.innerHTML = 'Title page, <i>Alle de Werken</i> &middot; RP-P-1896-A-19368-2256'; cl.insertBefore(t, cl.firstChild);
-  }
+  });
 })();
-</script>
 
+</script>
 <script>
 (function () {
   var NS = 'http://www.w3.org/2000/svg';
@@ -797,14 +825,12 @@ main { overflow-x: clip; }
   function el(n, at, parent) { var e = document.createElementNS(NS, n); for (var k in at) e.setAttribute(k, at[k]); if (parent) parent.appendChild(e); return e; }
 
   var PLACES = {
-    cae: ['Caesarea', 34.893, 32.5, 8, 4, 'start'], jot: ['Jotapata', 35.267, 32.8, -8, 4, 'end'],
-    gam: ['Gamala', 35.74, 32.9, 0, -9, 'middle'], tib: ['Tiberias', 35.53, 32.79, -8, 17, 'end'],
-    jer: ['Jerusalem', 35.235, 31.778, -8, 4, 'end'],
+    jot: ['Jotapata', 35.267, 32.8, -8, 4, 'end'], jer: ['Jerusalem', 35.235, 31.778, -8, 4, 'end'],
     her: ['Herodium', 35.241, 31.665, -8, 14, 'end'], mach: ['Machaerus', 35.612, 31.568, 8, 4, 'start'],
-    mas: ['Masada', 35.354, 31.316, -8, 4, 'end']
+    eng: ['Ein Gedi', 35.389, 31.461, -8, 4, 'end'], mas: ['Masada', 35.354, 31.316, -8, 4, 'end']
   };
 
-  function drawMap(svg, uid, labels) {
+  function drawMap(svg, uid, labels, only) {
     svg.innerHTML = '';
     var defs = el('defs', {}, svg);
     var pat = el('pattern', { id: 'h' + uid, width: 5, height: 5, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(35)' }, defs);
@@ -821,7 +847,7 @@ main { overflow-x: clip; }
       var t1 = el('text', { x: 22, y: 150, 'font-size': 9, fill: 'currentColor', opacity: .6, 'letter-spacing': '.2em' }, svg); t1.textContent = 'MEDITERRANEAN';
       var t2 = el('text', { x: 238, y: 418, 'font-size': 9, fill: 'currentColor', opacity: .6, 'letter-spacing': '.2em' }, svg); t2.textContent = 'DEAD SEA';
     }
-    Object.keys(PLACES).forEach(function (id) {
+    Object.keys(PLACES).filter(function (id) { return !only || only.indexOf(id) > -1; }).forEach(function (id) {
       var p = PLACES[id], q = px(p[1], p[2]);
       var g2 = el('g', { 'class': 'pt', 'data-id': id }, svg);
       el('circle', { 'class': 'pulse', cx: q[0], cy: q[1], r: 5 }, g2);
@@ -840,16 +866,42 @@ main { overflow-x: clip; }
     if (!PLACES[id] || id === now) return;
     if (now) seen[now] = 1;
     now = id;
-    Array.prototype.forEach.call(document.querySelectorAll('.map .pt'), function (n) {
+    Array.prototype.forEach.call(document.querySelectorAll('#bigmap .pt'), function (n) {
       var k = n.getAttribute('data-id');
       n.classList.toggle('now', k === now);
       n.classList.toggle('seen', !!seen[k] && k !== now);
     });
   };
+  var szEl = $('#szmap');
+  if (szEl) {
+    drawMap(szEl, 'z', true, ['jer', 'mas']);
+    var yq = px(34.745, 31.877), yg = el('g', { 'class': 'yav', opacity: 0 }, szEl);
+    el('circle', { cx: yq[0], cy: yq[1], r: 4.5, fill: 'var(--ink)' }, yg);
+    var yt = el('text', { x: yq[0] - 8, y: yq[1] - 9, 'text-anchor': 'middle', 'font-size': 11, fill: 'currentColor' }, yg); yt.textContent = 'Yavneh';
+    function tok(cls, label) {
+      var g = el('g', { 'class': 'tok ' + cls }, szEl);
+      el('circle', { cx: 0, cy: 0, r: 9 }, g);
+      var t = el('text', { x: 14, y: 4 }, g); t.textContent = label; return g;
+    }
+    var J = px(35.235, 31.778), M = px(35.354, 31.316);
+    var tS = tok('s', 'Sicarii'), tZ = tok('z', 'Zealots');
+    function at(g, q, dx, dy) { g.style.transform = 'translate(' + (q[0] + dx) + 'px,' + (q[1] + dy) + 'px)'; }
+    var YR = ['66', '66', '67\u201369', '70'], szYr = $('#szYr');
+    window.__setSZ = function (n) {
+      at(tS, n <= 0 ? J : M, n <= 0 ? 0 : 16, n <= 0 ? -20 : -2);
+      tS.style.opacity = n < 0 ? '0' : '';
+      at(tZ, J, 0, -20);
+      tZ.style.opacity = n >= 2 ? '' : '0';
+      tZ.classList.toggle('gone', n >= 3);
+      yg.setAttribute('opacity', n >= 3 ? 1 : 0);
+      if (szYr) szYr.textContent = YR[Math.max(0, Math.min(3, n))];
+    };
+    window.__setSZ(-1);
+  }
   window.__miniShow = function (on) { if (miniEl) miniEl.classList.toggle('on', !!on); };
 })();
-</script>
 
+</script>
 <script>
 (function () {
   var cv = document.getElementById('mas'); if (!cv) return;
@@ -1013,6 +1065,7 @@ main { overflow-x: clip; }
   window.addEventListener('resize', function () { size(); if (!running) draw(performance.now()); });
   size(); draw(performance.now());
 })();
+
 </script>
 
 </body></html>

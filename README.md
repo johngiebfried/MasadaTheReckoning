@@ -3,7 +3,7 @@
 Classroom companion pages for *Masada: The Reckoning*, a Reacting to the Past microgame by John Giebfried.
 
 - **[The Road to Masada](https://johngiebfried.github.io/MasadaTheReckoning/)** (`index.html`): read before play. How Josephus came to write the only account of the war, and how the war reached Masada. About ten minutes.
-- **[After Masada](https://johngiebfried.github.io/MasadaTheReckoning/after.html)** (`after.html`): read after play. How the story was remembered, from Josephus to the rock today. About five minutes. It discusses material the game holds back until the debrief, so do not assign it before the session.
+- **[After Masada](https://johngiebfried.github.io/MasadaTheReckoning/after.html)** (`after.html`): read after play. How the story was remembered, from Josephus to the present. About five minutes. It discusses material the game holds back until the debrief, so do not assign it before the session.
 
 Both pages are self-contained HTML. Open them in any browser; no build step.
 
@@ -18,7 +18,6 @@ Photographs from Wikimedia Commons. Each is credited in its caption and in the c
 | assets/vespasian.jpg | Statens Museum for Kunst | CC0 |
 | assets/josephus_ms.jpg | Cologne, Dombibliothek Ms. 163 | Public domain |
 | assets/temple_model.jpg | M.t.lifshits | CC BY-SA 3.0 |
-| assets/coin.jpg | Classical Numismatic Group | CC BY-SA 3.0 |
 | assets/masada_aerial.jpg | Godot13 | CC BY-SA 4.0 |
 | assets/camp_f.jpg | Oren Rozen | CC BY-SA 3.0 |
 | assets/cistern.jpg | Oren Rozen | CC BY-SA 3.0 |
